@@ -23,7 +23,7 @@ Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
 - Text is in Kannada, Telugu, Tamil, Devanagari, Malayalam and Latin scripts.
 - An empty cell means the video's title/description does not state it. It does not mean the thing does not exist.
 
-## What's in it (snapshot 2026-11-09)
+## What's in it (snapshot 2026-11-22)
 
 **Size:** 480 videos (464 regular, 16 Shorts), uploaded 2019-08-11 to 2026-11-07.
 
@@ -31,15 +31,15 @@ Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
 
 **Length:** median 4 min 29 s. Up to 2 min: 56 · 2 to 7 min: 294 (typical sung song) · 7 to 20 min: 95 · over 20 min: 35 (long recitations, discourses, serialized parts such as *Sumadhwa Vijaya*, *Venkatesha Parijatha*, *Harikathamrutasara*, *Bhagavad Gita*).
 
-**Views:** 141 million in total. Median 22,402 per video. The most-viewed are:
+**Views:** 143 million in total. Median 23,412 per video. The most-viewed are:
 
 | Views | Title |
 |---|---|
-| 21.2 M | Sri Raghavendra Akshara Malika Stotra |
-| 13.9 M | Sri Raghavendra Stotra (Shree Poornabodha Guru) |
-| 13.5 M | Gajendra Moksha (lyrical video), Sri Vadirajaru |
-| 8.2 M | Gajendra Moksha, Sri Vadirajaru |
-| 6.2 M | Dasanagu Visheshanagu, Kanakadasaru |
+| 21.4 M | Sri Raghavendra Akshara Malika Stotra |
+| 14.1 M | Sri Raghavendra Stotra (Shree Poornabodha Guru) |
+| 13.7 M | Gajendra Moksha (lyrical video), Sri Vadirajaru |
+| 8.3 M | Gajendra Moksha, Sri Vadirajaru |
+| 6.5 M | Dasanagu Visheshanagu, Kanakadasaru |
 
 **Sung language** (`song_language`): Kannada 227 · Sanskrit 167 · Telugu 4 · Hindi 1 · Unknown 81. No Marathi songs.
 
