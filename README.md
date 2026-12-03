@@ -23,27 +23,27 @@ Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
 - Text is in Kannada, Telugu, Tamil, Devanagari, Malayalam and Latin scripts.
 - An empty cell means the video's title/description does not state it. It does not mean the thing does not exist.
 
-## What's in it (snapshot 2026-11-22)
+## What's in it (snapshot 2026-12-03)
 
-**Size:** 480 videos (464 regular, 16 Shorts), uploaded 2019-08-11 to 2026-11-07.
+**Size:** 481 videos (465 regular, 16 Shorts), uploaded 2019-08-11 to 2026-11-25.
 
-**Uploads by year:** 2019: 16 · 2020: 30 · 2021: 108 · 2022: 61 · 2023: 93 · 2024: 70 · 2025: 64 · 2026: 38
+**Uploads by year:** 2019: 16 · 2020: 30 · 2021: 108 · 2022: 61 · 2023: 93 · 2024: 70 · 2025: 64 · 2026: 39
 
-**Length:** median 4 min 29 s. Up to 2 min: 56 · 2 to 7 min: 294 (typical sung song) · 7 to 20 min: 95 · over 20 min: 35 (long recitations, discourses, serialized parts such as *Sumadhwa Vijaya*, *Venkatesha Parijatha*, *Harikathamrutasara*, *Bhagavad Gita*).
+**Length:** median 4 min 29 s. Up to 2 min: 56 · 2 to 7 min: 294 (typical sung song) · 7 to 20 min: 95 · over 20 min: 36 (long recitations, discourses, serialized parts such as *Sumadhwa Vijaya*, *Venkatesha Parijatha*, *Harikathamrutasara*, *Bhagavad Gita*).
 
-**Views:** 143 million in total. Median 23,412 per video. The most-viewed are:
+**Views:** 144 million in total. Median 23,793 per video. The most-viewed are:
 
 | Views | Title |
 |---|---|
-| 21.4 M | Sri Raghavendra Akshara Malika Stotra |
-| 14.1 M | Sri Raghavendra Stotra (Shree Poornabodha Guru) |
-| 13.7 M | Gajendra Moksha (lyrical video), Sri Vadirajaru |
-| 8.3 M | Gajendra Moksha, Sri Vadirajaru |
+| 21.6 M | Sri Raghavendra Akshara Malika Stotra |
+| 14.2 M | Sri Raghavendra Stotra (Shree Poornabodha Guru) |
+| 13.8 M | Gajendra Moksha (lyrical video), Sri Vadirajaru |
+| 8.4 M | Gajendra Moksha, Sri Vadirajaru |
 | 6.5 M | Dasanagu Visheshanagu, Kanakadasaru |
 
-**Sung language** (`song_language`): Kannada 227 · Sanskrit 167 · Telugu 4 · Hindi 1 · Unknown 81. No Marathi songs.
+**Sung language** (`song_language`): Kannada 227 · Sanskrit 168 · Telugu 4 · Hindi 1 · Unknown 81. No Marathi songs.
 
-**Composer stated** in 305 of 480 videos. Most frequent:
+**Composer stated** in 306 of 481 videos. Most frequent:
 
 | Composer | Videos | Sung language |
 |---|---|---|
@@ -53,25 +53,25 @@ Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
 | Vijaya Dasa | 22 | Kannada 22 |
 | Purandara Dasa | 21 | Kannada 21 |
 | Harapanahalli Bheemavva | 17 | Kannada 17 |
-| Narayana Panditacharya | 14 | Sanskrit 14 (Sumadhwa Vijaya) |
+| Narayana Panditacharya | 15 | Sanskrit 15 (Sumadhwa Vijaya) |
 | Madhwacharya | 12 | Sanskrit 10, Kannada 1, Unknown 1 |
 | Prasanna Venkata Dasa, Vyasarajaru, Sri Gokavi Anantaryaru | 6 each | |
 | Kanaka Dasa, Sripadarajaru, Sri Satyatma Teertharu | 4 each | |
 
 88 distinct composer values in total.
 
-**Lyrics:** 205 videos have lyrics in the description. Coverage by script:
+**Lyrics:** 206 videos have lyrics in the description. Coverage by script:
 
 | Column | Videos |
 |---|---|
-| `lyrics_english` (Latin transliteration) | 166 |
+| `lyrics_english` (Latin transliteration) | 167 |
 | `lyrics_kannada` | 145 |
 | `lyrics_devanagari` | 93 |
 | `lyrics_telugu` | 56 |
 | `lyrics_tamil` | 44 |
 | `lyrics_malayalam` | 5 |
 
-Many videos give the same lyrics in several scripts: 89 videos carry 3 or more. In addition, 18 videos link a lyrics PDF, 28 say their lyrics are in the subtitles (CC), and 181 titles say "With Lyrics" (usually on-screen lyrics). 286 videos have no lyrics text in the description.
+Many videos give the same lyrics in several scripts: 89 videos carry 3 or more. In addition, 18 videos link a lyrics PDF, 28 say their lyrics are in the subtitles (CC), and 182 titles say "With Lyrics" (usually on-screen lyrics). 286 videos have no lyrics text in the description.
 
 ## Columns
 
