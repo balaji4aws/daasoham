@@ -261,7 +261,7 @@ function render(){
 function openPlayer(e){
   e.preventDefault();
   const id=e.currentTarget.dataset.play, title=e.currentTarget.dataset.title||"";
-  el("player").src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";
+  el("player").src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0&playsinline=1&origin="+encodeURIComponent(location.origin);
   el("modalTitle").textContent=title;
   el("modalYT").href="https://www.youtube.com/watch?v="+encodeURIComponent(id);
   const m=el("modal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
