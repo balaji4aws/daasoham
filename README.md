@@ -23,15 +23,15 @@ Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
 - Text is in Kannada, Telugu, Tamil, Devanagari, Malayalam and Latin scripts.
 - An empty cell means the video's title/description does not state it. It does not mean the thing does not exist.
 
-## What's in it (snapshot 2026-12-03)
+## What's in it (snapshot 2026-12-29)
 
-**Size:** 481 videos (465 regular, 16 Shorts), uploaded 2019-08-11 to 2026-11-25.
+**Size:** 485 videos (469 regular, 16 Shorts), uploaded 2019-08-11 to 2026-12-28.
 
-**Uploads by year:** 2019: 16 · 2020: 30 · 2021: 108 · 2022: 61 · 2023: 93 · 2024: 70 · 2025: 64 · 2026: 39
+**Uploads by year:** 2019: 16 · 2020: 30 · 2021: 108 · 2022: 61 · 2023: 93 · 2024: 70 · 2025: 64 · 2026: 43
 
-**Length:** median 4 min 29 s. Up to 2 min: 56 · 2 to 7 min: 294 (typical sung song) · 7 to 20 min: 95 · over 20 min: 36 (long recitations, discourses, serialized parts such as *Sumadhwa Vijaya*, *Venkatesha Parijatha*, *Harikathamrutasara*, *Bhagavad Gita*).
+**Length:** median 4 min 29 s. Up to 2 min: 56 · 2 to 7 min: 297 (typical sung song) · 7 to 20 min: 96 · over 20 min: 36 (long recitations, discourses, serialized parts such as *Sumadhwa Vijaya*, *Venkatesha Parijatha*, *Harikathamrutasara*, *Bhagavad Gita*).
 
-**Views:** 144 million in total. Median 23,793 per video. The most-viewed are:
+**Views:** 144 million in total (view counts as of the 2026-12-03 refresh; the 4 videos added since carry their own current counts). Median 23,388 per video. The most-viewed are:
 
 | Views | Title |
 |---|---|
@@ -41,37 +41,37 @@ Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
 | 8.4 M | Gajendra Moksha, Sri Vadirajaru |
 | 6.5 M | Dasanagu Visheshanagu, Kanakadasaru |
 
-**Sung language** (`song_language`): Kannada 227 · Sanskrit 168 · Telugu 4 · Hindi 1 · Unknown 81. No Marathi songs.
+**Sung language** (`song_language`): Kannada 229 · Sanskrit 170 · Telugu 4 · Hindi 1 · Unknown 81. No Marathi songs.
 
-**Composer stated** in 306 of 481 videos. Most frequent:
+**Composer stated** in 309 of 485 videos. Most frequent:
 
 | Composer | Videos | Sung language |
 |---|---|---|
-| Prasanna Vitthala Dasa (Pt. Vadirajacharya Karanam) | 50 | Kannada 29, Sanskrit 18, Telugu 3 |
+| Prasanna Vitthala Dasa (Pt. Vadirajacharya Karanam) | 51 | Kannada 30, Sanskrit 18, Telugu 3 |
 | Vadirajaru (Sri Vadiraja Tirtha) | 27 | Kannada 12, Sanskrit 7, Telugu 1, Unknown 7 |
 | Jagannatha Dasa | 27 | Kannada 24, Sanskrit 3 |
-| Vijaya Dasa | 22 | Kannada 22 |
+| Vijaya Dasa | 23 | Kannada 23 |
 | Purandara Dasa | 21 | Kannada 21 |
 | Harapanahalli Bheemavva | 17 | Kannada 17 |
-| Narayana Panditacharya | 15 | Sanskrit 15 (Sumadhwa Vijaya) |
+| Narayana Panditacharya | 16 | Sanskrit 16 (Sumadhwa Vijaya) |
 | Madhwacharya | 12 | Sanskrit 10, Kannada 1, Unknown 1 |
 | Prasanna Venkata Dasa, Vyasarajaru, Sri Gokavi Anantaryaru | 6 each | |
 | Kanaka Dasa, Sripadarajaru, Sri Satyatma Teertharu | 4 each | |
 
 88 distinct composer values in total.
 
-**Lyrics:** 206 videos have lyrics in the description. Coverage by script:
+**Lyrics:** 210 videos have lyrics in the description. Coverage by script:
 
 | Column | Videos |
 |---|---|
-| `lyrics_english` (Latin transliteration) | 167 |
-| `lyrics_kannada` | 145 |
-| `lyrics_devanagari` | 93 |
-| `lyrics_telugu` | 56 |
+| `lyrics_english` (Latin transliteration) | 171 |
+| `lyrics_kannada` | 148 |
+| `lyrics_devanagari` | 96 |
+| `lyrics_telugu` | 57 |
 | `lyrics_tamil` | 44 |
 | `lyrics_malayalam` | 5 |
 
-Many videos give the same lyrics in several scripts: 89 videos carry 3 or more. In addition, 18 videos link a lyrics PDF, 28 say their lyrics are in the subtitles (CC), and 182 titles say "With Lyrics" (usually on-screen lyrics). 286 videos have no lyrics text in the description.
+Many videos give the same lyrics in several scripts: 92 videos carry 3 or more. In addition, 18 videos link a lyrics PDF, 28 say their lyrics are in the subtitles (CC), and 186 titles say "With Lyrics" (usually on-screen lyrics). 286 videos have no lyrics text in the description.
 
 ## Columns
 
