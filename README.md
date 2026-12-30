@@ -2,9 +2,7 @@
 
 A simple website to find and enjoy the songs from the [Daasoham](https://www.youtube.com/@daasoham) YouTube channel — the devotional songs of the Haridasas in Kannada, along with Sanskrit prayers (stotras) and chants, mostly sung by Venugopal Khatavkar.
 
-## Browse it online
-
-**▶ [Open the catalog](https://balaji4aws.github.io/madhwa-daasoham/)**
+## [▶ Open the Catalogue](https://balaji4aws.github.io/madhwa-daasoham/)
 
 [![The Madhwa Daasoham catalog page in action](preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
 
