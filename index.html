@@ -84,11 +84,11 @@
     grid-template-columns:repeat(auto-fill,minmax(300px,1fr));}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
     box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative;}
-  .fav{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;border:none;
-    background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;line-height:1;cursor:pointer;padding:0;
-    display:flex;align-items:center;justify-content:center;transition:transform .08s,background .12s;}
-  .fav:hover{background:rgba(0,0,0,.72);transform:scale(1.1);}
-  .fav.on{background:rgba(0,0,0,.6);color:#ffce45;}
+  .fav{border:1px solid var(--line);border-radius:8px;background:var(--panel);
+    color:var(--accent);font-size:1rem;line-height:1;cursor:pointer;padding:6px 10px;
+    display:inline-flex;align-items:center;justify-content:center;transition:transform .08s,background .12s;}
+  .fav:hover{background:var(--hover);}
+  .fav.on{color:#e0a81a;border-color:#e3c788;}
   .pick.fav-pick{background:var(--panel);color:#bb7d1a;border-color:#e3c788;font-weight:600;}
   .pick.fav-pick:hover{background:var(--hover);}
   .pick.fav-pick.on{background:#ffce45;color:#5a3d06;border-color:#e0ad2a;}
@@ -779,9 +779,9 @@ function cardHTML(d){
     ? '<div class="meta" style="margin-top:2px">Lyrics shown in the video subtitles (CC).</div>' : '';
   const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg';
   const fav=FAVS.has(d.video_id);
+  const favBtn='<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="Save to favourites" aria-label="Save to favourites">'+(fav?"★":"☆")+'</button>';
   const newBadge=isNew(d)?'<span class="newbadge">✨ New</span>':'';
   return '<li class="card" data-id="'+esc(d.video_id)+'">'+
-    '<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="Save to favourites" aria-label="Save to favourites">'+(fav?"★":"☆")+'</button>'+
     newBadge+
     '<a class="thumb" href="'+esc(d.url)+'" target="_blank" rel="noopener">'+
       '<img loading="lazy" src="'+thumb+'" alt="">'+
@@ -792,7 +792,7 @@ function cardHTML(d){
       '<div class="chips">'+langChip+scriptChips+'</div>'+
       '<div class="spacer"></div>'+
       '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+
-        '<button class="btn share" type="button" title="Copy a link to this song">🔗 Share</button></div>'+
+        '<button class="btn share" type="button" title="Copy a link to this song">🔗 Share</button>'+favBtn+'</div>'+
       lyricsBox+
     '</div></li>';
 }
