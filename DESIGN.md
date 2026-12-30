@@ -1,6 +1,6 @@
 # How this catalogue is made
 
-This explains, in plain terms, how the Madhwa Daasoham catalogue is built — both the list of songs (`daasoham_videos.csv`) and the web page that lets you browse it (`index.html`). For what is inside and how to use it, see `README.md`.
+This explains, in plain terms, how the Madhwa Daasoham catalogue is built — the raw list of songs collected from YouTube (`daasoham_videos.csv`), the tidied list the web page actually shows (`processed.csv`), and the web page itself (`index.html`). For what is inside and how to use it, see `README.md`.
 
 ## The idea
 
@@ -19,7 +19,8 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
    - **Lyrics:** lines of verse are grouped by the alphabet they are written in, so Kannada, Telugu, Tamil, Devanagari, Malayalam and English letters each get their own column. Lyrics are copied exactly as written.
    - **Language of the song:** if the channel says it ("Telugu song"), we use that. Otherwise we look at the lyrics or title — Sanskrit and Kannada words end in different ways, which is a reliable clue. The table also records *why* each language was chosen.
 4. **Double-check.** We spot-check the results against the original descriptions, and the language step was tested on songs whose language was already known.
-5. **Save.** The table is saved as one CSV file. The full original description stays in every row, so any value can be checked.
+5. **Save the raw table.** The result is saved as `daasoham_videos.csv`, exactly as collected. The full original description stays in every row, so any value can be checked.
+6. **Tidy into `processed.csv`.** The raw credit line sometimes runs on into a whole sentence (for example "Prasannavitthala Daasaru and performed by Venugopal Khatavkar"). A cleaning step trims the composer name back to just the name, drops anything that isn't a name, and, when a performer is named there but the singer column is empty, moves that performer into the singer column. The raw file is never changed; the web page reads this tidied `processed.csv`.
 
 ## The web page — features
 

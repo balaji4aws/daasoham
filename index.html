@@ -186,7 +186,7 @@
   Unofficial catalog of publicly available information from the Daasoham YouTube channel
   (title, composer, singer, lyrics typed in the description, upload date and view count).
   Lyrics are shown exactly as typed by the channel. Nothing here is transcribed.
-  Data file: <a id="csvlink" href="daasoham_videos.csv">daasoham_videos.csv</a>.
+  Data file: <a id="csvlink" href="processed.csv">processed.csv</a>.
 </footer>
 
 <script>
@@ -233,7 +233,7 @@ let DATA=[], SUGG=[], activeIdx=-1;
 let currentOut=[], rendered=0; const PAGE=48;   // render in pages for fast first paint
 const el=id=>document.getElementById(id);
 
-fetch("daasoham_videos.csv").then(r=>{
+fetch("processed.csv").then(r=>{
   if(!r.ok) throw new Error("HTTP "+r.status); return r.text();
 }).then(text=>{
   const rows=parseCSV(text); const head=rows[0]; const idx={};
@@ -252,7 +252,7 @@ fetch("daasoham_videos.csv").then(r=>{
   buildFilters(); buildDiscover(); applyURL(); render();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
-    "This page reads <code>daasoham_videos.csv</code> from the same folder, so open it from a web server "+
+    "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
     "(for example GitHub Pages), not straight off disk.";
 });
 

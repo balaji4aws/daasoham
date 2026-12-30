@@ -50,7 +50,8 @@ What is inside this project:
 | File | What it is |
 |---|---|
 | `index.html` | The catalogue web page you see above. |
-| `daasoham_videos.csv` | The full list of songs as a spreadsheet; download it and open in Excel or Google Sheets. |
+| `processed.csv` | The clean, tidied list of songs that the web page shows; download it and open in Excel or Google Sheets. |
+| `daasoham_videos.csv` | The raw list exactly as collected from YouTube, kept as-is before tidying. |
 | `DESIGN.md` | A short, plain note on how the catalogue was put together. |
 | `README.md` | This page. |
 | `preview.gif` | The short preview shown at the top. |
