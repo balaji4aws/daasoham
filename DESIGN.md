@@ -34,12 +34,19 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 - Suggests composers, singers and songs as you type, usable by mouse or arrow keys.
 
 **Filter and sort**
-- Filter by sung language, composer, lyrics script, or video vs Short.
-- Sort by most-viewed, newest, oldest or title. Search and filters combine.
+- Filter by sung language, composer, lyrics script, whether a song has a lyrics PDF, or video vs Short.
+- Sort by most-viewed, most-liked, newest, oldest, longest, shortest or title. Search and filters combine.
+
+**Discover**
+- A "Song of the day" — the same pick for everyone each day, changing at midnight.
+- Quick-pick chips for the top composers, a "Surprise me" random song, and a "Stats" panel with the collection broken down by language and by year.
+
+**Reading**
+- A light/dark theme toggle, remembered on the device (and it follows your system setting the first time).
 
 **What each song shows**
-- Thumbnail, length, composer, upload date and view count.
-- The lyrics on the page, with a tab per script (Kannada, Devanagari, Telugu, Tamil, Malayalam, Roman), shown exactly as the channel typed them, with A−/A+ buttons to enlarge the text (the choice is remembered on the device).
+- Thumbnail, length, composer (tap it to see all songs by that composer), the music director when one is credited, upload date and view count, and a "New" badge on songs added in the last 30 days.
+- The lyrics on the page, with a tab per script (Kannada, Devanagari, Telugu, Tamil, Malayalam, Roman), shown exactly as the channel typed them, with A−/A+ buttons to enlarge the text (the choice is remembered on the device). When you searched for a line of the lyrics, that line is highlighted and scrolled to.
 - Thumbnails load at a lighter size to save mobile data.
 - A lyrics-PDF link when the channel gave one, or a note when the lyrics are only in the video's subtitles.
 - A "best guess" note when the sung language was inferred rather than stated by the channel.
@@ -48,6 +55,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 **Your own favourites**
 - A ★ on each song saves it to a personal set kept in the browser (no account, no server) — the set survives closing the page and stays on that device.
 - A "Favourites" button shows just the saved songs, and "Play my favourites" opens them as one continuous YouTube queue.
+- For a long list, the "Play" button opens 50 songs at a time and advances through the rest on each click.
 
 **Sharing and embedding**
 - A "Share" button on each song copies a link to that one song (`?song=<id>`); opening it brings up the catalogue with that song's lyrics already showing — handy for sending a single song in a chat.

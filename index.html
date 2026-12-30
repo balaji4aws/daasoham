@@ -146,6 +146,20 @@
     font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3);}
   mark.hl{background:#ffe08a;color:#2b2420;border-radius:3px;padding:0 1px;}
   html[data-theme="dark"] mark.hl{background:#7a5a12;color:#fff;}
+  .mus{color:var(--muted);}
+  .sotd{display:flex;align-items:center;gap:12px;margin:12px 2px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);}
+  .sotd:empty{display:none;}
+  .sotd-label{font-size:.72rem;font-weight:700;color:var(--accent);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;}
+  .sotd-thumb{width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;cursor:pointer;flex:0 0 auto;}
+  .sotd-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+  .sotd-info .t{font-size:.95rem;font-weight:600;line-height:1.25;}
+  .sotd-info .c{font-size:.8rem;color:var(--muted);}
+  .statspanel{margin:10px 2px 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.85rem;}
+  .statspanel .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;}
+  .statspanel h4{margin:0 0 5px;font-size:.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;}
+  .statspanel .srow{display:flex;justify-content:space-between;gap:10px;padding:1px 0;color:var(--muted);}
+  .statspanel .srow b{color:var(--ink);font-weight:600;}
+  @media(max-width:520px){.sotd-label{display:none;}}
   @media (max-width:520px){ul.cards{grid-template-columns:1fr;}}
 </style>
 </head>
@@ -173,6 +187,7 @@
       <select id="script">
         <option value="">Any lyrics</option>
         <option value="__any">Has lyrics (any script)</option>
+        <option value="__pdf">Has a lyrics PDF</option>
         <option value="lyrics_kannada">Lyrics in Kannada</option>
         <option value="lyrics_devanagari">Lyrics in Devanagari</option>
         <option value="lyrics_telugu">Lyrics in Telugu</option>
@@ -187,8 +202,11 @@
       </select>
       <select id="sort">
         <option value="views">Most viewed</option>
+        <option value="likes">Most liked</option>
         <option value="newest">Newest first</option>
         <option value="oldest">Oldest first</option>
+        <option value="longest">Longest first</option>
+        <option value="shortest">Shortest first</option>
         <option value="title">Title A–Z</option>
       </select>
     </div>
@@ -200,6 +218,8 @@
   </div>
 
   <div class="discover" id="discover"></div>
+  <div class="statspanel" id="statsPanel" hidden></div>
+  <div class="sotd" id="sotd"></div>
   <ul class="cards" id="cards"></ul>
   <div id="sentinel" style="height:1px"></div>
   <div class="loading" id="status">Loading songs…</div>
@@ -333,6 +353,8 @@ fetch("processed.csv").then(r=>{
   DATA = rows.slice(1).filter(r=>r.length>1 && r[idx.video_id]).map(r=>{
     const o={}; for(const k in idx) o[k]=r[idx[k]]!==undefined?r[idx[k]]:"";
     o._views=parseInt(o.views||"0",10)||0;
+    o._dur=parseInt(o.duration_sec||"0",10)||0;
+    o._likes=parseInt(o.likes||"0",10)||0;
     o._title=fold((o.title||"")+" "+(o.song_name||""));
     o._comp=fold((o.composer||"")+" "+(o.composer_credit_text||""));
     o._sing=fold(o.singer||"");
@@ -341,7 +363,7 @@ fetch("processed.csv").then(r=>{
     o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
-  loadFavs(); loadLyrScale(); buildFilters(); buildDiscover(); updateFavUI(); applyURL(); render(); openSharedSong();
+  loadFavs(); loadLyrScale(); buildFilters(); buildDiscover(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
     "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
@@ -464,7 +486,9 @@ function buildDiscover(){
   box.innerHTML='<span class="dlabel">Browse:</span>'+
     '<button class="pick fav-pick" type="button" id="favPick" aria-pressed="false">★ Favourites (<span id="favCount">0</span>)</button>'+
     top.map(c=>'<button class="pick" type="button" data-c="'+esc(c)+'">'+esc(c.split(" (")[0])+'</button>').join("")+
-    '<button class="pick surprise" type="button" id="surprise">🎲 Surprise me</button>';
+    '<button class="pick surprise" type="button" id="surprise">🎲 Surprise me</button>'+
+    '<button class="pick" type="button" id="statsChip">📊 Stats</button>';
+  el("statsChip").addEventListener("click",()=>{ el("statsPanel").hidden=!el("statsPanel").hidden; });
   el("favPick").addEventListener("click",()=>{
     favOnly=!favOnly; updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
   });
@@ -478,6 +502,42 @@ function buildDiscover(){
     const d=pool[Math.floor(Math.random()*pool.length)];
     if(d) window.open(d.url,"_blank","noopener");
   });
+}
+
+// Song of the day: a deterministic pick that is the same for everyone each day
+// and changes at midnight (unlike the random Surprise me).
+function hashStr(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return h; }
+function buildSOTD(){
+  const list=DATA.filter(hasAnyLyrics), pool=list.length?list:DATA; if(!pool.length) return;
+  const d=pool[hashStr(new Date().toISOString().slice(0,10))%pool.length];
+  const box=el("sotd");
+  box.innerHTML='<span class="sotd-label">🪔 Song of the day</span>'+
+    '<img class="sotd-thumb" loading="lazy" src="https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg" alt="">'+
+    '<div class="sotd-info"><span class="t">'+esc(d.title)+'</span>'+(d.composer?'<span class="c">'+esc(d.composer)+'</span>':'')+'</div>'+
+    '<button class="btn" type="button" id="sotdOpen">📖 Lyrics</button>'+
+    '<a class="btn" target="_blank" rel="noopener" href="'+esc(d.url)+'">▶ Watch</a>';
+  const open=()=>showLyrics(d);
+  el("sotdOpen").addEventListener("click",open);
+  box.querySelector(".sotd-thumb").addEventListener("click",open);
+}
+
+// Collapsible collection stats: songs per language and per year.
+function buildStats(){
+  const byLang={}, byYear={};
+  DATA.forEach(d=>{ const l=d.song_language||"Unknown"; byLang[l]=(byLang[l]||0)+1;
+    const y=(d.upload_date||"").slice(0,4)||"—"; byYear[y]=(byYear[y]||0)+1; });
+  const rows=o=>o.map(([k,n])=>'<div class="srow"><span>'+esc(k)+'</span><b>'+n+'</b></div>').join("");
+  const lang=rows(Object.entries(byLang).sort((a,b)=>b[1]-a[1]));
+  const year=rows(Object.entries(byYear).sort((a,b)=>b[0].localeCompare(a[0])));
+  const nc=new Set(DATA.filter(d=>d.composer).map(d=>d.composer)).size;
+  el("statsPanel").innerHTML='<div class="cols">'+
+    '<div><h4>By language</h4>'+lang+'</div>'+
+    '<div><h4>By year</h4>'+year+'</div>'+
+    '<div><h4>Collection</h4>'+
+      '<div class="srow"><span>Total songs</span><b>'+DATA.length+'</b></div>'+
+      '<div class="srow"><span>With lyrics</span><b>'+DATA.filter(hasAnyLyrics).length+'</b></div>'+
+      '<div class="srow"><span>Composers</span><b>'+nc+'</b></div></div>'+
+    '</div>';
 }
 
 function buildSuggestIndex(){
@@ -536,7 +596,8 @@ function render(){
     if(composer && d.composer!==composer) return false;
     if(type && d.type!==type) return false;
     if(script==="__any" && !hasAnyLyrics(d)) return false;
-    else if(script && script!=="__any" && !d[script]) return false;
+    else if(script==="__pdf" && !d.lyrics_pdf_link) return false;
+    else if(script && script!=="__any" && script!=="__pdf" && !d[script]) return false;
     if(qToks.length && !matchRow(d,qToks)) return false;
     return true;
   });
@@ -544,6 +605,9 @@ function render(){
     if(sort==="views") return b._views-a._views;
     if(sort==="newest") return (b.upload_date||"").localeCompare(a.upload_date||"");
     if(sort==="oldest") return (a.upload_date||"").localeCompare(b.upload_date||"");
+    if(sort==="likes") return b._likes-a._likes;
+    if(sort==="longest") return b._dur-a._dur;
+    if(sort==="shortest") return a._dur-b._dur;
     return (a.song_name||a.title).localeCompare(b.song_name||b.title);
   };
   if(qToks.length){                                  // relevance first, chosen sort breaks ties
@@ -554,11 +618,9 @@ function render(){
   }
   el("status").style.display="none";
   el("resultline").textContent=out.length+" of "+DATA.length+" songs";
+  playOffset=0;
   const pa=el("playAll");
-  if(out.length){ pa.hidden=false;
-    pa.textContent = favOnly
-      ? (out.length>50 ? "▶ Play first 50 of "+out.length+" favourites" : "▶ Play my favourites ("+out.length+")")
-      : (out.length>50 ? "▶ Play first 50 of "+out.length+" on YouTube" : "▶ Play all "+out.length+" on YouTube"); }
+  if(out.length){ pa.hidden=false; pa.textContent=playLabel(out.length); }
   else { pa.hidden=true; }
   el("clearBtn").hidden = !(favOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
   const cards=el("cards");
@@ -595,6 +657,7 @@ function cardHTML(d){
     .map(name=>'<span class="chip">'+esc(name)+'</span>').join("");
   const metaBits=[];
   if(d.composer) metaBits.push('<b class="flink" data-f="composer" data-v="'+esc(d.composer)+'" title="More by this composer">'+esc(d.composer)+'</b>');
+  if(d.music_by && d.music_by!==d.singer && d.music_by!==d.composer) metaBits.push('<span class="mus">music: '+esc(d.music_by)+'</span>');
   if(d.upload_date) metaBits.push(esc(fmtDate(d.upload_date)));
   metaBits.push(fmtViews(d.views)+" views");
   const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">📖 Lyrics</button>':'';
@@ -620,11 +683,20 @@ function cardHTML(d){
     '</div></li>';
 }
 
-// Open the current filtered/sorted list as a continuous YouTube queue (up to 50).
+// Open the current list on YouTube as a continuous queue, 50 at a time. Each
+// click plays the next 50 and the button advances (wraps at the end).
+let playOffset=0;
+function playLabel(n){
+  if(n<=50) return favOnly ? "▶ Play my favourites ("+n+")" : "▶ Play all "+n+" on YouTube";
+  const a=playOffset+1, b=Math.min(playOffset+50,n);
+  return favOnly ? "▶ Play favourites "+a+"–"+b+" of "+n : "▶ Play "+a+"–"+b+" of "+n+" on YouTube";
+}
 function playAll(){
-  const ids=currentOut.slice(0,50).map(d=>d.video_id).filter(Boolean);
+  const ids=currentOut.slice(playOffset, playOffset+50).map(d=>d.video_id).filter(Boolean);
   if(!ids.length) return;
   window.open("https://www.youtube.com/watch_videos?video_ids="+ids.join(","),"_blank","noopener");
+  playOffset+=50; if(playOffset>=currentOut.length) playOffset=0;
+  el("playAll").textContent=playLabel(currentOut.length);
 }
 
 // Full-screen lyrics / sing-along view: large text, a tab per script, copy.
