@@ -45,11 +45,13 @@ What it covers:
 
 What is inside this project:
 
-- **`index.html`** — the catalogue web page you see above.
-- **`daasoham_videos.csv`** — the full list of songs as a spreadsheet; download it and open in Excel or Google Sheets.
-- **`DESIGN.md`** — a short, plain note on how the catalogue was put together.
-- **`README.md`** — this page.
-- **`preview.gif`** — the short preview shown at the top.
+| File | What it is |
+|---|---|
+| `index.html` | The catalogue web page you see above. |
+| `daasoham_videos.csv` | The full list of songs as a spreadsheet; download it and open in Excel or Google Sheets. |
+| `DESIGN.md` | A short, plain note on how the catalogue was put together. |
+| `README.md` | This page. |
+| `preview.gif` | The short preview shown at the top. |
 
 ## Caution Notes
 
