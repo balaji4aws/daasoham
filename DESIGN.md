@@ -39,7 +39,8 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 
 **What each song shows**
 - Thumbnail, length, composer, upload date and view count.
-- The lyrics on the page, with a tab per script (Kannada, Devanagari, Telugu, Tamil, Malayalam, Roman), shown exactly as the channel typed them.
+- The lyrics on the page, with a tab per script (Kannada, Devanagari, Telugu, Tamil, Malayalam, Roman), shown exactly as the channel typed them, with A−/A+ buttons to enlarge the text (the choice is remembered on the device).
+- Thumbnails load at a lighter size to save mobile data.
 - A lyrics-PDF link when the channel gave one, or a note when the lyrics are only in the video's subtitles.
 - A "best guess" note when the sung language was inferred rather than stated by the channel.
 - One tap opens the song on YouTube.

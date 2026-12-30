@@ -113,6 +113,11 @@
   .lm-title{flex:1;min-width:0;font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .lm-x{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit;font-size:.85rem;color:var(--ink);}
   .lm-copy{font-size:.85rem;padding:6px 11px;}
+  .lm-size{display:flex;gap:4px;}
+  .lm-size button{font:inherit;font-weight:600;padding:5px 9px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink);cursor:pointer;line-height:1;}
+  .lm-size button:hover{background:#fdf1e7;}
+  .lm-size .az-sm{font-size:.78rem;} .lm-size .az-lg{font-size:1rem;}
   .lm-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
   .lm-tab{font-size:.85rem;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer;}
   .lm-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
@@ -181,6 +186,10 @@
   <div class="lm-box">
     <div class="lm-bar">
       <span class="lm-title" id="lmTitle"></span>
+      <div class="lm-size" title="Text size">
+        <button class="az-sm" id="lmSmaller" type="button" aria-label="Smaller text">A−</button>
+        <button class="az-lg" id="lmBigger" type="button" aria-label="Larger text">A+</button>
+      </div>
       <a class="btn" id="lmPdf" href="#" target="_blank" rel="noopener" style="display:none">📄 PDF</a>
       <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
       <button class="lm-x" id="lmClose" type="button">✕ Close</button>
@@ -260,6 +269,13 @@ function toggleFav(e){
   if(favOnly && !on) render();   // leaving the favourites view: drop the card
 }
 
+// --- Lyrics text size: A-/A+ for easier reading, remembered in this browser ---
+let lyrScale=1; const LYR_KEY="daasoham_lyr_scale", LYR_BASE=1.22;
+function loadLyrScale(){ try{ const v=parseFloat(localStorage.getItem(LYR_KEY)); if(v>=0.7&&v<=2.2) lyrScale=v; }catch(e){} }
+function applyLyrScale(){ el("lmBody").style.fontSize=(LYR_BASE*lyrScale).toFixed(3)+"rem"; }
+function bumpLyr(step){ lyrScale=Math.min(2.2,Math.max(0.7,+(lyrScale+step).toFixed(2)));
+  try{ localStorage.setItem(LYR_KEY,String(lyrScale)); }catch(e){} applyLyrScale(); }
+
 fetch("processed.csv").then(r=>{
   if(!r.ok) throw new Error("HTTP "+r.status); return r.text();
 }).then(text=>{
@@ -276,7 +292,7 @@ fetch("processed.csv").then(r=>{
     o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
-  loadFavs(); buildFilters(); buildDiscover(); updateFavUI(); applyURL(); render(); openSharedSong();
+  loadFavs(); loadLyrScale(); buildFilters(); buildDiscover(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
     "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
@@ -303,6 +319,8 @@ function buildFilters(){
   el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
   el("lmClose").addEventListener("click",closeLyrics);
   el("lmCopy").addEventListener("click",copyLyrics);
+  el("lmSmaller").addEventListener("click",()=>bumpLyr(-0.15));
+  el("lmBigger").addEventListener("click",()=>bumpLyr(0.15));
   el("playAll").addEventListener("click",playAll);
   el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); favOnly=false; updateFavUI(); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   el("lyrModal").addEventListener("click",e=>{ if(e.target===el("lyrModal")) closeLyrics(); });
@@ -532,7 +550,7 @@ function cardHTML(d){
   const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">📖 Lyrics</button>':'';
   const lyricsBox=(!scripts.length && d.lyrics_in_subtitles==="yes")
     ? '<div class="meta" style="margin-top:2px">Lyrics shown in the video subtitles (CC).</div>' : '';
-  const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/hqdefault.jpg';
+  const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg';
   const fav=FAVS.has(d.video_id);
   return '<li class="card" data-id="'+esc(d.video_id)+'">'+
     '<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="Save to favourites" aria-label="Save to favourites">'+(fav?"★":"☆")+'</button>'+
@@ -581,6 +599,7 @@ function showLyrics(d){
   }
   const pdf=el("lmPdf");
   if(d.lyrics_pdf_link){ pdf.href=d.lyrics_pdf_link.split(/\s+/)[0]; pdf.style.display=""; } else { pdf.style.display="none"; }
+  applyLyrScale();
   const m=el("lyrModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
 }
 function setLyrTab(d,btn){

@@ -30,7 +30,7 @@ What the catalogue lets you do:
 
 - **Smart search** — by song name, composer, singer, or a line of the lyrics (any script); it forgives accents and small typos, suggests names as you type, and shows the best matches first.
 - **Filter** by language, composer, lyrics script, or video vs Short, and **sort** by most-viewed, newest or title.
-- **Read the lyrics** on the page, in Kannada, Devanagari, Telugu, Tamil or English letters.
+- **Read the lyrics** on the page, in Kannada, Devanagari, Telugu, Tamil or English letters, with **A−/A+ buttons to enlarge the text** for easy reading.
 - **One tap** opens the song on YouTube.
 - **Save your favourites** — tap the ★ on any song to keep it in your own set, then open "Favourites" to see just those and play them one after another. They stay on your device, with no sign-in.
 - **Share one song** — tap "Share" on any song to copy a link that opens straight to that song's lyrics; perfect for sending in WhatsApp.
