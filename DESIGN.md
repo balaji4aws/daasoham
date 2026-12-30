@@ -62,6 +62,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 - Every search and filter is kept in the web address, so any view can be bookmarked or shared, and the page can be embedded in another site already showing a chosen view.
 - A link preview (title, description and image) appears when the link is shared in chat or social apps.
 - Works on phones and computers, and always reads the latest version of the table.
+- Can be installed as an app ("Add to Home Screen") and keeps working offline — the page and the song list are cached, so a saved view opens with no connection; when online it always fetches the latest.
 
 ## Keeping it up to date
 

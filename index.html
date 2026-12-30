@@ -9,6 +9,10 @@
 <title>Madhwa Daasoham — Song Catalogue</title>
 <meta name="description" content="Search every song on the Daasoham YouTube channel — Kannada Haridasa songs, Sanskrit stotras and chants — with composer, singer, lyrics in multiple scripts, upload dates, views and links.">
 <link rel="canonical" href="https://balaji4aws.github.io/madhwa-daasoham/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#b8541f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17130f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Madhwa Daasoham">
 <meta property="og:title" content="Madhwa Daasoham — Song Catalogue">
@@ -762,6 +766,12 @@ function fallbackCopy(txt,done){   // execCommand path for iframes without clipb
   try{ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0";
     document.body.appendChild(ta); ta.focus(); ta.select();
     const ok=document.execCommand("copy"); document.body.removeChild(ta); if(ok) done(); }catch(e){}
+}
+
+// Progressive web app: installable + works offline. The service worker caches
+// the app shell and data; see sw.js (network-first, so online stays fresh).
+if("serviceWorker" in navigator){
+  addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
 </script>
 </body>
