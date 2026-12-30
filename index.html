@@ -51,7 +51,10 @@
     gap:10px;align-items:center;font-size:.9rem;color:var(--ink);}
   .suggest li.active{background:var(--chip);}
   .suggest .kind{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
-  .resultline{margin:10px 2px 0;font-size:.85rem;color:var(--muted);}
+  .resultrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 2px 0;}
+  .resultline{font-size:.85rem;color:var(--muted);}
+  .playall{background:var(--accent);color:#fff;border-color:var(--accent);font-size:.82rem;padding:6px 12px;}
+  .playall:hover{background:#9a4518;}
   ul.cards{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;
     grid-template-columns:repeat(auto-fill,minmax(300px,1fr));}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
@@ -144,7 +147,10 @@
         <option value="title">Title A–Z</option>
       </select>
     </div>
-    <div class="resultline" id="resultline"></div>
+    <div class="resultrow">
+      <span class="resultline" id="resultline"></span>
+      <button class="btn playall" id="playAll" type="button" hidden>▶ Play all on YouTube</button>
+    </div>
   </div>
 
   <ul class="cards" id="cards"></ul>
@@ -255,6 +261,7 @@ function buildFilters(){
   el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
   el("lmClose").addEventListener("click",closeLyrics);
   el("lmCopy").addEventListener("click",copyLyrics);
+  el("playAll").addEventListener("click",playAll);
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el("lyrModal").classList.contains("open")) closeLyrics(); });
 }
@@ -402,6 +409,9 @@ function render(){
   }
   el("status").style.display="none";
   el("resultline").textContent=out.length+" of "+DATA.length+" songs";
+  const pa=el("playAll");
+  if(out.length){ pa.hidden=false; pa.textContent = out.length>50 ? "▶ Play first 50 on YouTube" : "▶ Play all "+out.length+" on YouTube"; }
+  else { pa.hidden=true; }
   const cards=el("cards");
   if(!out.length){ cards.innerHTML='<li class="empty">No songs match these filters.</li>'; currentOut=[]; rendered=0; return; }
   cards.innerHTML=""; currentOut=out; rendered=0; renderMore();
@@ -447,6 +457,13 @@ function cardHTML(d){
       '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+'</div>'+
       lyricsBox+
     '</div></li>';
+}
+
+// Open the current filtered/sorted list as a continuous YouTube queue (up to 50).
+function playAll(){
+  const ids=currentOut.slice(0,50).map(d=>d.video_id).filter(Boolean);
+  if(!ids.length) return;
+  window.open("https://www.youtube.com/watch_videos?video_ids="+ids.join(","),"_blank","noopener");
 }
 
 // Full-screen lyrics / sing-along view: large text, a tab per script, copy.
