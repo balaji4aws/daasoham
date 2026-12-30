@@ -817,6 +817,7 @@ function cardHTML(d){
   const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg';
   const fav=FAVS.has(d.video_id);
   const favBtn='<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="'+(fav?"Remove from favourites":"Save to favourites")+'" aria-label="'+(fav?"Remove from favourites":"Save to favourites")+'">'+(fav?"★ Saved":"☆ Save")+'</button>';
+  const pdfBtn=d.lyrics_pdf_link?'<a class="btn pdf-dl" href="'+esc(d.lyrics_pdf_link.split(/\s+/)[0])+'" target="_blank" rel="noopener" title="Open the lyrics PDF (opens in a new tab)">📄 PDF</a>':'';
   const newBadge=isNew(d)?'<span class="newbadge">✨ New</span>':'';
   return '<li class="card" data-id="'+esc(d.video_id)+'">'+
     newBadge+
@@ -829,7 +830,7 @@ function cardHTML(d){
       '<div class="chips">'+langChip+scriptChips+'</div>'+
       '<div class="spacer"></div>'+
       '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+
-        '<button class="btn share" type="button" title="Copy a link to this song">🔗 Share</button>'+favBtn+'</div>'+
+        '<button class="btn share" type="button" title="Copy a link to this song">🔗 Share</button>'+favBtn+pdfBtn+'</div>'+
       lyricsBox+
     '</div></li>';
 }
