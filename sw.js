@@ -1,4 +1,4 @@
-// Service worker for the Madhwa Daasoham catalogue.
+// Service worker for the Daasoham catalogue.
 // Strategy: NETWORK-FIRST for same-origin GETs, so an online visitor always
 // gets the freshest page and processed.csv; the cache is only the offline
 // fallback. This avoids serving stale data after a monthly refresh. Bump

@@ -1,10 +1,10 @@
-# Madhwa Daasoham — Song Catalogue
+# Daasoham — Song Catalogue
 
 A simple website to find and enjoy the songs from the [Daasoham](https://www.youtube.com/@daasoham) YouTube channel — the devotional songs of the Haridasas in Kannada, along with Sanskrit prayers (stotras) and chants, mostly sung by Venugopal Khatavkar.
 
-## [▶ Open the Catalogue](https://balaji4aws.github.io/madhwa-daasoham/)
+## [▶ Open the Catalogue](https://balaji4aws.github.io/daasoham/)
 
-[![The Madhwa Daasoham catalogue page in action](assets/preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
+[![The Daasoham catalogue page in action](assets/preview.gif)](https://balaji4aws.github.io/daasoham/)
 
 ## What did I build?
 
@@ -18,7 +18,7 @@ I wanted to be able to type a name like "Purandara" and instantly see all his so
 
 ## How to use it?
 
-1. [Open the catalogue](https://balaji4aws.github.io/madhwa-daasoham/).
+1. [Open the catalogue](https://balaji4aws.github.io/daasoham/).
 2. Type a song, composer, singer — or even a line of the lyrics — in the search box, or use the drop-downs to narrow the list.
 3. Click a song to watch it on YouTube, or tap **Lyrics** to read the words right there.
 

@@ -1,6 +1,6 @@
 # How this catalogue is made
 
-This explains, in plain terms, how the Madhwa Daasoham catalogue is built — the raw list of songs collected from YouTube (`raw.csv`), the tidied list the web page actually shows (`processed.csv`), and the web page itself (`index.html`). For what is inside and how to use it, see `README.md`.
+This explains, in plain terms, how the Daasoham catalogue is built — the raw list of songs collected from YouTube (`raw.csv`), the tidied list the web page actually shows (`processed.csv`), and the web page itself (`index.html`). For what is inside and how to use it, see `README.md`.
 
 ## The idea
 
