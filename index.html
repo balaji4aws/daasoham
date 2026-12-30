@@ -276,7 +276,7 @@ fetch("processed.csv").then(r=>{
     o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
-  loadFavs(); buildFilters(); buildDiscover(); updateFavUI(); applyURL(); render();
+  loadFavs(); buildFilters(); buildDiscover(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
     "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
@@ -313,9 +313,17 @@ function buildFilters(){
 // Deep links: restore filters/search from the URL on load, and keep the URL in
 // sync so any view can be shared or bookmarked (works standalone and in an iframe).
 const URL_KEYS=["q","lang","composer","script","type","sort"];
+let pendingSong=null;   // a ?song=<id> to open once the data is loaded
 function applyURL(){
   const p=new URLSearchParams(location.search);
   URL_KEYS.forEach(k=>{ const v=p.get(k); if(v!=null) el(k).value=v; });
+  pendingSong=p.get("song");   // captured before render() rewrites the URL
+}
+// If the page was opened from a per-song share link, show that song's lyrics.
+function openSharedSong(){
+  if(!pendingSong) return;
+  const d=DATA.find(x=>x.video_id===pendingSong); pendingSong=null;
+  if(d) showLyrics(d);
 }
 function syncURL(){
   const p=new URLSearchParams();
@@ -505,6 +513,7 @@ function renderMore(){
   for(let i=start;i<cards.children.length;i++){
     const b=cards.children[i].querySelector(".btn.lyr"); if(b) b.addEventListener("click",openLyrics);
     const f=cards.children[i].querySelector(".fav"); if(f) f.addEventListener("click",toggleFav);
+    const s=cards.children[i].querySelector(".btn.share"); if(s) s.addEventListener("click",shareSong);
   }
   rendered+=slice.length;
 }
@@ -535,7 +544,8 @@ function cardHTML(d){
       '<div class="meta">'+metaBits.join(" · ")+'</div>'+
       '<div class="chips">'+langChip+scriptChips+'</div>'+
       '<div class="spacer"></div>'+
-      '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+'</div>'+
+      '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+
+        '<button class="btn share" type="button" title="Copy a link to this song">🔗 Share</button></div>'+
       lyricsBox+
     '</div></li>';
 }
@@ -549,13 +559,26 @@ function playAll(){
 
 // Full-screen lyrics / sing-along view: large text, a tab per script, copy.
 function openLyrics(e){
-  const card=e.target.closest(".card"); const d=DATA.find(x=>x.video_id===card.dataset.id); if(!d) return;
-  const scripts=SCRIPT_COLS.filter(([c])=>d[c]); if(!scripts.length) return;
+  const card=e.target.closest(".card"); const d=DATA.find(x=>x.video_id===card.dataset.id); if(d) showLyrics(d);
+}
+// Open the centered lyrics view for one song. Works from a card tap or a shared
+// ?song=<id> link. Falls back to a short note when the song has no typed lyrics.
+function showLyrics(d){
+  const scripts=SCRIPT_COLS.filter(([c])=>d[c]);
   el("lmTitle").textContent=d.title;
-  const tabs=el("lmTabs");
-  tabs.innerHTML=scripts.map(([c,label],i)=>'<button class="lm-tab'+(i===0?" active":"")+'" type="button" data-col="'+c+'">'+esc(label)+'</button>').join("");
-  tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
-  setLyrTab(d, tabs.querySelector(".lm-tab"));
+  const tabs=el("lmTabs"), body=el("lmBody"), copy=el("lmCopy");
+  if(scripts.length){
+    copy.style.display=""; tabs.style.display="";
+    tabs.innerHTML=scripts.map(([c,label],i)=>'<button class="lm-tab'+(i===0?" active":"")+'" type="button" data-col="'+c+'">'+esc(label)+'</button>').join("");
+    tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
+    setLyrTab(d, tabs.querySelector(".lm-tab"));
+  } else {
+    copy.style.display="none"; tabs.style.display="none"; tabs.innerHTML="";
+    body.innerHTML='The words for this song are not written out in its description. '+
+      '<a href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch it on YouTube</a>'+
+      (d.lyrics_in_subtitles==="yes"?' — they appear in the video’s subtitles.':'.');
+    body.scrollTop=0;
+  }
   const pdf=el("lmPdf");
   if(d.lyrics_pdf_link){ pdf.href=d.lyrics_pdf_link.split(/\s+/)[0]; pdf.style.display=""; } else { pdf.style.display="none"; }
   const m=el("lyrModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
@@ -566,6 +589,17 @@ function setLyrTab(d,btn){
   const body=el("lmBody"); body.textContent=d[col]||""; body.scrollTop=0;
 }
 function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
+// Copy a shareable link to this one song: <page>?song=<id>. Opening it shows
+// the song's lyrics. Great for sending a single song in chat.
+function shareSong(e){
+  const card=e.target.closest(".card"); const id=card&&card.dataset.id; if(!id) return;
+  const link=location.origin+location.pathname+"?song="+encodeURIComponent(id);
+  const btn=e.target, orig=btn.textContent;
+  const done=()=>{ btn.textContent="Link copied ✓"; setTimeout(()=>{btn.textContent=orig;},1400); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done).catch(()=>fallbackCopy(link,done));
+  } else fallbackCopy(link,done);
+}
 function copyLyrics(){
   const txt=el("lmBody").textContent||""; if(!txt) return;
   const done=()=>{ const b=el("lmCopy"); b.textContent="Copied ✓"; setTimeout(()=>{b.textContent="Copy";},1300); };

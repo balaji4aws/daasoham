@@ -49,6 +49,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 - A "Favourites" button shows just the saved songs, and "Play my favourites" opens them as one continuous YouTube queue.
 
 **Sharing and embedding**
+- A "Share" button on each song copies a link to that one song (`?song=<id>`); opening it brings up the catalogue with that song's lyrics already showing — handy for sending a single song in a chat.
 - Every search and filter is kept in the web address, so any view can be bookmarked or shared, and the page can be embedded in another site already showing a chosen view.
 - A link preview (title, description and image) appears when the link is shared in chat or social apps.
 - Works on phones and computers, and always reads the latest version of the table.
