@@ -126,7 +126,7 @@
   .empty{padding:40px 10px;text-align:center;color:var(--muted);}
   .lyrics-modal{position:fixed;inset:0;z-index:60;background:rgba(20,10,0,.55);display:none;align-items:center;justify-content:center;padding:18px;}
   .lyrics-modal.open{display:flex;}
-  .lm-box{background:var(--bg);width:min(640px,94vw);max-height:85vh;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(0,0,0,.4);}
+  .lm-box{background:var(--bg);width:min(940px,96vw);max-height:85vh;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(0,0,0,.4);}
   .lm-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
   .btn.on{background:var(--accent);color:#fff;border-color:var(--accent);}
   @media(max-width:520px){ .lm-bar .lm-title{flex:1 1 100%;} }
@@ -145,8 +145,13 @@
   .lm-size button:hover{background:var(--hover);}
   .lm-size .az-sm{font-size:.78rem;} .lm-size .az-lg{font-size:1rem;}
   .lm-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
-  .lm-tab{font-size:.85rem;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);cursor:pointer;}
+  .lm-tab{font-size:.82rem;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);cursor:pointer;}
   .lm-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  /* native (already-typed) scripts in green; machine-converted "auto" tabs stay neutral/orange */
+  .lm-tab.native{color:#2e7d32;border-color:#9cc79e;}
+  .lm-tab.native.active{background:#2e7d32;border-color:#2e7d32;color:#fff;}
+  html[data-theme="dark"] .lm-tab.native{color:#8fcf92;border-color:#3c5e3f;}
+  html[data-theme="dark"] .lm-tab.native.active{background:#2f6b33;border-color:#2f6b33;color:#fff;}
   .lm-body{flex:1;overflow:auto;padding:20px 18px 28px;white-space:pre-wrap;font-size:1.22rem;line-height:1.85;color:var(--ink);}
   footer{max-width:1040px;margin:24px auto 40px;padding:14px 16px;color:var(--muted);
     font-size:.8rem;border-top:1px solid var(--line);}
@@ -848,7 +853,7 @@ function showLyrics(d){
     // native (typed) tabs first, then an "auto" tab for each target script not typed
     const defs=[...native, ...SCRIPT_COLS.filter(([c])=>!d[c]&&TARGET_COLS.has(c))];
     tabs.innerHTML=defs.map(([c,label])=>{ const conv=!d[c];
-      return '<button class="lm-tab'+(conv?" conv":"")+'" type="button" role="tab" aria-selected="false" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">auto</span>':'')+'</button>'; }).join("");
+      return '<button class="lm-tab'+(conv?" conv":" native")+'" type="button" role="tab" aria-selected="false" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">auto</span>':'')+'</button>'; }).join("");
     tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
     const qToks=queryTokens(el("q").value);
     let initial=tabs.querySelector('.lm-tab[data-conv="0"]')||tabs.querySelector(".lm-tab");
