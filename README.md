@@ -32,6 +32,7 @@ What the catalogue lets you do:
 - **Filter** by language, composer, lyrics script, or video vs Short, and **sort** by most-viewed, newest or title.
 - **Read the lyrics** on the page, in Kannada, Devanagari, Telugu, Tamil or English letters.
 - **One tap** opens the song on YouTube.
+- **Save your favourites** — tap the ★ on any song to keep it in your own set, then open "Favourites" to see just those and play them one after another. They stay on your device, with no sign-in.
 - **Share or bookmark any view** — your search and filters are saved in the page's web link.
 
 The full feature list is in [`DESIGN.md`](DESIGN.md).

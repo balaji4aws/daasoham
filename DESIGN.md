@@ -44,6 +44,10 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 - A "best guess" note when the sung language was inferred rather than stated by the channel.
 - One tap opens the song on YouTube.
 
+**Your own favourites**
+- A ★ on each song saves it to a personal set kept in the browser (no account, no server) — the set survives closing the page and stays on that device.
+- A "Favourites" button shows just the saved songs, and "Play my favourites" opens them as one continuous YouTube queue.
+
 **Sharing and embedding**
 - Every search and filter is kept in the web address, so any view can be bookmarked or shared, and the page can be embedded in another site already showing a chosen view.
 - A link preview (title, description and image) appears when the link is shared in chat or social apps.
