@@ -90,8 +90,9 @@
     background:#fbf6ef;border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
   .pdf{font-size:.78rem;margin-top:6px;}
   .empty{padding:40px 10px;text-align:center;color:var(--muted);}
-  .lyrics-modal{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;}
+  .lyrics-modal{position:fixed;inset:0;z-index:60;background:rgba(20,10,0,.55);display:none;align-items:center;justify-content:center;padding:18px;}
   .lyrics-modal.open{display:flex;}
+  .lm-box{background:var(--bg);width:min(640px,94vw);max-height:85vh;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(0,0,0,.4);}
   .lm-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
   .lm-title{flex:1;min-width:0;font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .lm-x{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit;font-size:.85rem;color:var(--ink);}
@@ -99,7 +100,7 @@
   .lm-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
   .lm-tab{font-size:.85rem;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer;}
   .lm-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
-  .lm-body{flex:1;overflow:auto;padding:22px 18px 48px;white-space:pre-wrap;font-size:1.3rem;line-height:1.95;max-width:720px;width:100%;margin:0 auto;color:var(--ink);}
+  .lm-body{flex:1;overflow:auto;padding:20px 18px 28px;white-space:pre-wrap;font-size:1.22rem;line-height:1.85;color:var(--ink);}
   footer{max-width:1040px;margin:24px auto 40px;padding:14px 16px;color:var(--muted);
     font-size:.8rem;border-top:1px solid var(--line);}
   footer a{color:var(--accent);}
@@ -159,14 +160,16 @@
 </main>
 
 <div class="lyrics-modal" id="lyrModal" aria-hidden="true">
-  <div class="lm-bar">
-    <span class="lm-title" id="lmTitle"></span>
-    <a class="btn" id="lmPdf" href="#" target="_blank" rel="noopener" style="display:none">📄 PDF</a>
-    <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
-    <button class="lm-x" id="lmClose" type="button">✕ Close</button>
+  <div class="lm-box">
+    <div class="lm-bar">
+      <span class="lm-title" id="lmTitle"></span>
+      <a class="btn" id="lmPdf" href="#" target="_blank" rel="noopener" style="display:none">📄 PDF</a>
+      <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
+      <button class="lm-x" id="lmClose" type="button">✕ Close</button>
+    </div>
+    <div class="lm-tabs" id="lmTabs"></div>
+    <div class="lm-body" id="lmBody"></div>
   </div>
-  <div class="lm-tabs" id="lmTabs"></div>
-  <div class="lm-body" id="lmBody"></div>
 </div>
 
 <footer>
@@ -262,6 +265,7 @@ function buildFilters(){
   el("lmClose").addEventListener("click",closeLyrics);
   el("lmCopy").addEventListener("click",copyLyrics);
   el("playAll").addEventListener("click",playAll);
+  el("lyrModal").addEventListener("click",e=>{ if(e.target===el("lyrModal")) closeLyrics(); });
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el("lyrModal").classList.contains("open")) closeLyrics(); });
 }
