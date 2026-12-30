@@ -6,7 +6,7 @@ A simple website to find and enjoy the songs from the [Daasoham](https://www.you
 
 **▶ [Open the catalog](https://balaji4aws.github.io/madhwa-daasoham/)**
 
-[![The Madhwa Daasoham catalog page](preview.png)](https://balaji4aws.github.io/madhwa-daasoham/)
+[![The Madhwa Daasoham catalog page in action](preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
 
 ## Why we made it
 
