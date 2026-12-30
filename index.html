@@ -773,8 +773,8 @@ function setLyrTab(d,btn){
   if(!conv){ renderLyrBody(body, d[col]||""); return; }
   const src=xlitSource(d);
   if(!src){ body.textContent="No source lyrics to convert from."; return; }
-  const note='<div class="xnote">Auto-converted from '+SRCNAME[src[1]]+' — spellings may differ'+
-    (XLIT[col]==="tamil"?"; Tamil cannot show some sounds (kha/ga/gha etc.) distinctly":"")+'.</div>';
+  const note='<div class="xnote">⚠ Machine transliteration — letters converted automatically from '+SRCNAME[src[1]]+', <b>not human-verified</b>, so expect mistakes'+
+    (XLIT[col]==="tamil"?"; Tamil especially cannot show some sounds (kha/ga/gha) distinctly":"")+'.</div>';
   body.innerHTML=note+'<div class="xbusy">Converting…</div>'; body.scrollTop=0;
   loadSanscript().then(S=>{
     const act=el("lmTabs").querySelector(".lm-tab.active");
