@@ -197,6 +197,31 @@
   .statspanel .srow b{color:var(--ink);font-weight:600;}
   @media(max-width:520px){.sotd-label{display:none;} .sotd{flex-wrap:wrap;} .sotd-info{min-width:150px;} .sotd .btn{flex:1 1 auto;}}
   @media (max-width:520px){ul.cards{grid-template-columns:1fr;}}
+
+  /* ---- Mobile optimization: content-first layout + thumb-sized targets ---- */
+  .controls .row.mtoggles{display:none;}
+  .mtoggle{font:inherit;font-size:.9rem;font-weight:600;padding:11px 14px;border:1px solid var(--line);
+    border-radius:10px;background:var(--panel);color:var(--accent);cursor:pointer;flex:1 1 auto;text-align:center;}
+  .mtoggle.open{background:var(--accent);color:#fff;border-color:var(--accent);}
+  @media(max-width:640px){
+    /* tuck the filters and the discovery chips behind toggles so songs sit near the top */
+    .controls .row.mtoggles{display:flex;gap:8px;margin-top:8px;}
+    .controls:not(.filters-open) .row.filters{display:none;}
+    main:not(.disc-open) #discover,
+    main:not(.disc-open) #seriesRow{display:none;}
+    /* bigger thumb targets (~44px) */
+    .controls input[type=search],.controls select{padding:12px 12px;font-size:1rem;}
+    .row.filters select{flex:1 1 100%;}
+    .pick{font-size:.9rem;padding:10px 14px;}
+    .card .actions .btn,.card .actions .fav{padding:10px 12px;font-size:.9rem;}
+    a.watch{padding:9px 6px;}
+    .theme-toggle{padding:10px 13px;}
+    .playall,.clearbtn{font-size:.9rem;padding:10px 14px;}
+    /* trim the header so the search box is reachable sooner */
+    header{padding:16px 14px 14px;}
+    header h1{font-size:1.25rem;padding-right:4.6rem;}
+    header p{font-size:.86rem;}
+  }
 </style>
 </head>
 <body>
@@ -217,7 +242,11 @@
         <ul class="suggest" id="suggest" role="listbox"></ul>
       </div>
     </div>
-    <div class="row filters">
+    <div class="row mtoggles">
+      <button class="mtoggle" id="mtFilters" type="button" aria-expanded="false" aria-controls="filtersRow">⚙ Filters &amp; sort</button>
+      <button class="mtoggle" id="mtDiscover" type="button" aria-expanded="false" aria-controls="discover">✨ Browse &amp; discover</button>
+    </div>
+    <div class="row filters" id="filtersRow">
       <select id="lang"><option value="">All languages</option></select>
       <select id="composer"><option value="">All composers</option></select>
       <select id="script">
@@ -446,6 +475,9 @@ function buildFilters(){
   el("q").addEventListener("keydown",onSearchKey);
   el("q").addEventListener("focus",showSuggest);
   el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
+  const mtF=el("mtFilters"), mtD=el("mtDiscover");
+  if(mtF) mtF.addEventListener("click",()=>{ const open=document.querySelector(".controls").classList.toggle("filters-open"); mtF.classList.toggle("open",open); mtF.setAttribute("aria-expanded",open?"true":"false"); });
+  if(mtD) mtD.addEventListener("click",()=>{ const open=document.querySelector("main").classList.toggle("disc-open"); mtD.classList.toggle("open",open); mtD.setAttribute("aria-expanded",open?"true":"false"); });
   el("lmClose").addEventListener("click",closeLyrics);
   el("lmCopy").addEventListener("click",copyLyrics);
   el("lmSmaller").addEventListener("click",()=>bumpLyr(-0.15));
