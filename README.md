@@ -41,7 +41,7 @@ What it covers:
 - Over 300 songs name who wrote them — Purandara Dasa, Vijaya Dasa, Vadiraja, Jagannatha Dasa and more.
 - About **210 songs** have their full words written out, often in several scripts at once.
 
-## More to discover
+## Repo Structure
 
 What is inside this project:
 
