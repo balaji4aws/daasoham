@@ -419,8 +419,10 @@ function toggleFav(e){
   if(FAVS.has(id)) FAVS.delete(id); else FAVS.add(id);
   saveFavs();
   const on=FAVS.has(id);
-  e.target.classList.toggle("on",on); e.target.textContent=on?"★":"☆";
+  e.target.classList.toggle("on",on); e.target.textContent=on?"★ Saved":"☆ Save";
   e.target.setAttribute("aria-pressed",on?"true":"false");
+  const favLabel=on?"Remove from favourites":"Save to favourites";
+  e.target.title=favLabel; e.target.setAttribute("aria-label",favLabel);
   updateFavUI();
   if(favOnly && !on) render();   // leaving the favourites view: drop the card
 }
@@ -813,7 +815,7 @@ function cardHTML(d){
     ? '<div class="meta" style="margin-top:2px">Lyrics shown in the video subtitles (CC).</div>' : '';
   const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg';
   const fav=FAVS.has(d.video_id);
-  const favBtn='<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="Save to favourites" aria-label="Save to favourites">'+(fav?"★":"☆")+'</button>';
+  const favBtn='<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="'+(fav?"Remove from favourites":"Save to favourites")+'" aria-label="'+(fav?"Remove from favourites":"Save to favourites")+'">'+(fav?"★ Saved":"☆ Save")+'</button>';
   const newBadge=isNew(d)?'<span class="newbadge">✨ New</span>':'';
   return '<li class="card" data-id="'+esc(d.video_id)+'">'+
     newBadge+
