@@ -148,6 +148,7 @@
   </div>
 
   <ul class="cards" id="cards"></ul>
+  <div id="sentinel" style="height:1px"></div>
   <div class="loading" id="status">Loading songs…</div>
 </main>
 
@@ -208,6 +209,7 @@ function fmtDur(s){ s=parseInt(s||"0",10)||0; const m=Math.floor(s/60), ss=Strin
 function esc(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 let DATA=[], SUGG=[], activeIdx=-1;
+let currentOut=[], rendered=0; const PAGE=48;   // render in pages for fast first paint
 const el=id=>document.getElementById(id);
 
 fetch("daasoham_videos.csv").then(r=>{
@@ -253,6 +255,7 @@ function buildFilters(){
   el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
   el("lmClose").addEventListener("click",closeLyrics);
   el("lmCopy").addEventListener("click",copyLyrics);
+  new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el("lyrModal").classList.contains("open")) closeLyrics(); });
 }
 
@@ -400,9 +403,21 @@ function render(){
   el("status").style.display="none";
   el("resultline").textContent=out.length+" of "+DATA.length+" songs";
   const cards=el("cards");
-  if(!out.length){ cards.innerHTML='<li class="empty">No songs match these filters.</li>'; return; }
-  cards.innerHTML=out.map(cardHTML).join("");
-  cards.querySelectorAll(".btn.lyr").forEach(b=>b.addEventListener("click",openLyrics));
+  if(!out.length){ cards.innerHTML='<li class="empty">No songs match these filters.</li>'; currentOut=[]; rendered=0; return; }
+  cards.innerHTML=""; currentOut=out; rendered=0; renderMore();
+}
+
+// Append the next page of cards (keeps first paint light; more load on scroll).
+function renderMore(){
+  if(rendered>=currentOut.length) return;
+  const cards=el("cards");
+  const slice=currentOut.slice(rendered, rendered+PAGE);
+  const start=cards.children.length;
+  cards.insertAdjacentHTML("beforeend", slice.map(cardHTML).join(""));
+  for(let i=start;i<cards.children.length;i++){
+    const b=cards.children[i].querySelector(".btn.lyr"); if(b) b.addEventListener("click",openLyrics);
+  }
+  rendered+=slice.length;
 }
 
 function cardHTML(d){
