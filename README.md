@@ -24,7 +24,9 @@ I wanted to be able to ask things like "show me the songs of Purandara Dasa" or 
 
 Nothing to install and no sign-in. It works on a phone or a computer.
 
-## Key Features
+## Product Features
+
+What the catalogue lets you do:
 
 - **Search** by song name, composer or singer.
 - **Filter** by language, by composer, or by whether the words are written out — and in which script.
@@ -32,13 +34,22 @@ Nothing to install and no sign-in. It works on a phone or a computer.
 - **Read the lyrics** on the page itself, in Kannada, Devanagari, Telugu, Tamil or English letters.
 - **One tap** opens the song on YouTube.
 
-## More to discover
+What it covers:
 
 - **485 songs** in all, going back to 2019, watched **144 million** times.
 - Mostly **Kannada** songs, with many **Sanskrit** prayers.
 - Over 300 songs name who wrote them — Purandara Dasa, Vijaya Dasa, Vadiraja, Jagannatha Dasa and more.
 - About **210 songs** have their full words written out, often in several scripts at once.
-- Prefer the raw list? Download the spreadsheet `daasoham_videos.csv` and open it in Excel or Google Sheets. A short note on how it was made is in [`DESIGN.md`](DESIGN.md).
+
+## More to discover
+
+What is inside this project:
+
+- **`index.html`** — the catalogue web page you see above.
+- **`daasoham_videos.csv`** — the full list of songs as a spreadsheet; download it and open in Excel or Google Sheets.
+- **`DESIGN.md`** — a short, plain note on how the catalogue was put together.
+- **`README.md`** — this page.
+- **`preview.gif`** — the short preview shown at the top.
 
 ## Caution Notes
 
