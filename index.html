@@ -245,6 +245,7 @@
   </div>
 
   <div class="discover" id="discover"></div>
+  <div class="discover" id="seriesRow"></div>
   <div class="statspanel" id="statsPanel" hidden></div>
   <div class="sotd" id="sotd"></div>
   <ul class="cards" id="cards"></ul>
@@ -345,7 +346,7 @@ function isNew(d){ return d.first_seen && d.first_seen>=NEW_CUTOFF; }
 function onFilterLink(e){
   const f=e.currentTarget.dataset.f, v=e.currentTarget.dataset.v;
   ["q","lang","script","type"].forEach(id=>el(id).value="");
-  favOnly=false; updateFavUI();
+  favOnly=false; recentOnly=false; seriesOnly=""; updateFavUI();
   if(f==="composer") el("composer").value=v;
   render(); window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -356,6 +357,15 @@ const FAV_KEY="daasoham_favs";
 // Recently viewed (songs whose lyrics you opened), newest first.
 let RECENT=[], recentOnly=false; const RECENT_KEY="daasoham_recent", RECENT_MAX=24;
 let dualMode=false, _curD=null;
+// Multi-part series that are meant to be watched in order (oldest-first).
+let seriesOnly="", SERIES={}, SERIES_OF={};
+const SERIES_DEFS=[
+  ["Sumadhwa Vijaya", /sumadhwa\s*vijaya|ಸುಮಧ್ವ\s*ವಿಜಯ/i],
+  ["Harikathamruta Sara", /harikatha?mru?th?a?sara|ಹರಿಕಥಾಮೃತ/i],
+  ["Srinivasa Kalyana", /sh?rinivasa\s*kal|ಶ್ರೀನಿವಾಸ\s*ಕಲ್ಯಾಣ/i],
+  ["Dwadasha Stotra", /dwadasha\s*stotra|dvadasha\s*stotra|ದ್ವಾದಶ\s*ಸ್ತೋತ್ರ/i],
+  ["Jitante Stotra", /jitante|ಜಿತಂತೇ/i],
+];
 function loadRecent(){ try{ const a=JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); if(Array.isArray(a)) RECENT=a.filter(x=>typeof x==="string").slice(0,RECENT_MAX);}catch(e){} }
 function recordRecent(id){ if(!id) return; RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,RECENT_MAX); try{localStorage.setItem(RECENT_KEY,JSON.stringify(RECENT));}catch(e){} updateFavUI(); }
 function loadFavs(){ try{ const a=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");
@@ -364,7 +374,8 @@ function saveFavs(){ try{ localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS]
 function updateFavUI(){ const c=el("favCount"); if(c) c.textContent=FAVS.size;
   const p=el("favPick"); if(p) p.classList.toggle("on",favOnly);
   const rc=el("recentCount"); if(rc) rc.textContent=RECENT.length;
-  const rp=el("recentPick"); if(rp){ rp.classList.toggle("on",recentOnly); rp.hidden=RECENT.length===0; } }
+  const rp=el("recentPick"); if(rp){ rp.classList.toggle("on",recentOnly); rp.hidden=RECENT.length===0; }
+  document.querySelectorAll("#seriesRow .pick[data-series]").forEach(b=>b.classList.toggle("on", b.dataset.series===seriesOnly)); }
 function toggleFav(e){
   const card=e.target.closest(".card"); const id=card&&card.dataset.id; if(!id) return;
   if(FAVS.has(id)) FAVS.delete(id); else FAVS.add(id);
@@ -401,7 +412,7 @@ fetch("processed.csv").then(r=>{
     o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
-  loadFavs(); loadRecent(); loadLyrScale(); buildFilters(); buildDiscover(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
+  loadFavs(); loadRecent(); loadLyrScale(); buildFilters(); buildDiscover(); buildSeries(); buildSeriesRow(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
     "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
@@ -435,7 +446,7 @@ function buildFilters(){
     const a=el("lmTabs").querySelector(".lm-tab.active"); if(a&&_curD) setLyrTab(_curD,a); });
   el("lmPrint").addEventListener("click",()=>window.print());
   el("playAll").addEventListener("click",playAll);
-  el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); favOnly=false; recentOnly=false; updateFavUI(); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
+  el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); favOnly=false; recentOnly=false; seriesOnly=""; updateFavUI(); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   el("lyrModal").addEventListener("click",e=>{ if(e.target===el("lyrModal")) closeLyrics(); });
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
   document.addEventListener("keydown",e=>{
@@ -545,14 +556,15 @@ function buildDiscover(){
     '<button class="pick" type="button" id="statsChip">📊 Stats</button>';
   el("statsChip").addEventListener("click",()=>{ el("statsPanel").hidden=!el("statsPanel").hidden; });
   el("favPick").addEventListener("click",()=>{
-    favOnly=!favOnly; if(favOnly) recentOnly=false; updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
+    favOnly=!favOnly; if(favOnly){ recentOnly=false; seriesOnly=""; } updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
   });
   el("recentPick").addEventListener("click",()=>{
-    recentOnly=!recentOnly; if(recentOnly) favOnly=false; updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
+    recentOnly=!recentOnly; if(recentOnly){ favOnly=false; seriesOnly=""; } updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
   });
   el("shuffleChip").addEventListener("click",shufflePlay);
   box.querySelectorAll(".pick[data-c]").forEach(b=>b.addEventListener("click",()=>{
     el("q").value=""; el("lang").value=""; el("script").value=""; el("type").value="";
+    favOnly=false; recentOnly=false; seriesOnly=""; updateFavUI();
     el("composer").value=b.dataset.c; el("composer").dispatchEvent(new Event("change"));
     window.scrollTo({top:0,behavior:"smooth"});
   }));
@@ -578,6 +590,31 @@ function buildSOTD(){
   const open=()=>showLyrics(d);
   el("sotdOpen").addEventListener("click",open);
   box.querySelector(".sotd-thumb").addEventListener("click",open);
+}
+
+// Group the serialized recordings into named series, each sorted oldest-first.
+function buildSeries(){
+  SERIES={}; SERIES_OF={};
+  for(const d of DATA){
+    for(const [name,re] of SERIES_DEFS){ if(re.test(d.title)){ (SERIES[name]=SERIES[name]||[]).push(d); SERIES_OF[d.video_id]=name; break; } }
+  }
+  for(const name of Object.keys(SERIES)){
+    if(SERIES[name].length<3){ SERIES[name].forEach(d=>delete SERIES_OF[d.video_id]); delete SERIES[name]; continue; }
+    SERIES[name].sort((a,b)=>(a.upload_date||"").localeCompare(b.upload_date||""));  // oldest first
+  }
+}
+function buildSeriesRow(){
+  const box=el("seriesRow"); if(!box) return;
+  const names=Object.keys(SERIES).sort((a,b)=>SERIES[b].length-SERIES[a].length);
+  if(!names.length){ box.innerHTML=""; return; }
+  box.innerHTML='<span class="dlabel">Watch a series in order:</span>'+
+    names.map(n=>'<button class="pick" type="button" data-series="'+esc(n)+'">📺 '+esc(n)+' ('+SERIES[n].length+')</button>').join("");
+  box.querySelectorAll(".pick[data-series]").forEach(btn=>btn.addEventListener("click",()=>{
+    const on = seriesOnly!==btn.dataset.series;
+    seriesOnly = on ? btn.dataset.series : "";
+    if(on){ favOnly=false; recentOnly=false; ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); }
+    updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
+  }));
 }
 
 // Collapsible collection stats: songs per language and per year.
@@ -652,6 +689,7 @@ function render(){
   let out=DATA.filter(d=>{
     if(favOnly && !FAVS.has(d.video_id)) return false;
     if(recentOnly && !RECENT.includes(d.video_id)) return false;
+    if(seriesOnly && SERIES_OF[d.video_id]!==seriesOnly) return false;
     if(lang && d.song_language!==lang) return false;
     if(composer && d.composer!==composer) return false;
     if(type && d.type!==type) return false;
@@ -677,13 +715,14 @@ function render(){
     out.sort(tie);
   }
   if(recentOnly) out.sort((a,b)=>RECENT.indexOf(a.video_id)-RECENT.indexOf(b.video_id));  // newest-viewed first
+  if(seriesOnly) out.sort((a,b)=>(a.upload_date||"").localeCompare(b.upload_date||""));   // watch in order
   el("status").style.display="none";
-  el("resultline").textContent=out.length+" of "+DATA.length+" songs";
+  el("resultline").textContent = seriesOnly ? (seriesOnly+" · "+out.length+" parts, oldest first") : (out.length+" of "+DATA.length+" songs");
   playOffset=0;
   const pa=el("playAll");
   if(out.length){ pa.hidden=false; pa.textContent=playLabel(out.length); }
   else { pa.hidden=true; }
-  el("clearBtn").hidden = !(favOnly||recentOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
+  el("clearBtn").hidden = !(favOnly||recentOnly||seriesOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
   const cards=el("cards");
   if(!out.length){
     cards.innerHTML = favOnly
@@ -748,6 +787,7 @@ function cardHTML(d){
 // click plays the next 50 and the button advances (wraps at the end).
 let playOffset=0;
 function playLabel(n){
+  if(seriesOnly) return n<=50 ? "▶ Play all "+n+" in order" : "▶ Play "+(playOffset+1)+"–"+Math.min(playOffset+50,n)+" of "+n+" in order";
   if(n<=50) return favOnly ? "▶ Play my favourites ("+n+")" : "▶ Play all "+n+" on YouTube";
   const a=playOffset+1, b=Math.min(playOffset+50,n);
   return favOnly ? "▶ Play favourites "+a+"–"+b+" of "+n : "▶ Play "+a+"–"+b+" of "+n+" on YouTube";
