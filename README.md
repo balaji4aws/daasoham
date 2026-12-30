@@ -1,41 +1,49 @@
-# Madhwa Daasoham — Song Catalog
+# Madhwa Daasoham — Song Catalogue
 
 A simple website to find and enjoy the songs from the [Daasoham](https://www.youtube.com/@daasoham) YouTube channel — the devotional songs of the Haridasas in Kannada, along with Sanskrit prayers (stotras) and chants, mostly sung by Venugopal Khatavkar.
 
 ## [▶ Open the Catalogue](https://balaji4aws.github.io/madhwa-daasoham/)
 
-[![The Madhwa Daasoham catalog page in action](preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
+[![The Madhwa Daasoham catalogue page in action](preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
 
-## Why we made it
+## What did I build?
 
-The channel has hundreds of songs. To find a particular one — say, songs by a certain composer, or the ones that have the words written out — you had to scroll through video after video and read each description. There was no easy way to search.
+A simple website that gathers every song from the Daasoham channel into one place you can search, sort and read. Behind the page is a single tidy list of all the songs with their details — the song name, who wrote it, who sings it, the language, the words, the date and the view count — and the website sits on top of that list.
 
-This website fixes that. Every song is in one place that you can search and sort in seconds.
+## Why I built it?
 
-## What you can do
+The channel has hundreds of songs, and everything about each one sits inside its video description. To find a particular kind of song you had to open video after video and read each one. There was no way to simply search.
 
-- **Search** for a song by its name, its composer, or the singer.
-- **Narrow the list** — for example, only songs in Kannada, or only the ones that have the lyrics written out.
-- **Read the lyrics** right on the page, in whichever script you prefer — Kannada, Devanagari, Telugu, Tamil, or English letters.
-- **Tap any song** to watch it on YouTube.
+I wanted to be able to ask things like "show me the songs of Purandara Dasa" or "which songs have the words written out" and get an answer in seconds. So I made this.
 
-## What's inside
+## How to use it?
+
+1. [Open the catalogue](https://balaji4aws.github.io/madhwa-daasoham/).
+2. Type a song, composer or singer in the search box, or use the drop-downs to narrow the list.
+3. Click a song to watch it on YouTube, or tap **Lyrics** to read the words right there.
+
+Nothing to install and no sign-in. It works on a phone or a computer.
+
+## Key Features
+
+- **Search** by song name, composer or singer.
+- **Filter** by language, by composer, or by whether the words are written out — and in which script.
+- **Sort** by most-viewed, newest or song name.
+- **Read the lyrics** on the page itself, in Kannada, Devanagari, Telugu, Tamil or English letters.
+- **One tap** opens the song on YouTube.
+
+## More to discover
 
 - **485 songs** in all, going back to 2019, watched **144 million** times.
-- Most are in **Kannada**, with many **Sanskrit** prayers too.
-- More than 300 songs list who wrote them — Purandara Dasa, Vijaya Dasa, Vadiraja, Jagannatha Dasa and others.
-- About 210 songs have their **full lyrics** written out, often in more than one script.
+- Mostly **Kannada** songs, with many **Sanskrit** prayers.
+- Over 300 songs name who wrote them — Purandara Dasa, Vijaya Dasa, Vadiraja, Jagannatha Dasa and more.
+- About **210 songs** have their full words written out, often in several scripts at once.
+- Prefer the raw list? Download the spreadsheet `daasoham_videos.csv` and open it in Excel or Google Sheets. A short note on how it was made is in [`DESIGN.md`](DESIGN.md).
 
-## Good to know
+## Caution Notes
 
-- Everything here comes from what the channel itself posted publicly. Nothing was written down by ear.
+- Everything here comes from what the channel posted publicly. Nothing was written down by ear.
 - The lyrics appear exactly as the channel typed them.
-- The song list and view counts are from when this was last updated (December 2026), so today's numbers may be a little higher.
-
-## Want the raw list?
-
-There is also a plain spreadsheet, `daasoham_videos.csv`, that you can download and open in Excel or Google Sheets. A short note on how the catalog was put together is in [`DESIGN.md`](DESIGN.md).
-
-## Note
-
-Unofficial. All the songs belong to the Daasoham channel; this is simply a catalog of its public information, made by a listener who enjoys it.
+- Some songs show their words only on the video or in its subtitles, so those are not in the list.
+- The song count and view numbers are from when this was last updated (December 2026); today's may be a little higher.
+- This is **unofficial**. All the songs belong to the Daasoham channel — this is simply a catalogue of its public information, made by a listener who enjoys it.
