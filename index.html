@@ -25,8 +25,17 @@
   .controls input[type=search],.controls select{
     padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);
     color:var(--ink);font-size:.9rem;}
-  .controls input[type=search]{flex:1 1 240px;min-width:180px;}
+  .searchbox{position:relative;flex:1 1 260px;min-width:200px;display:flex;}
+  .searchbox input[type=search]{width:100%;}
   .controls select{flex:0 1 auto;}
+  .suggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:320px;overflow:auto;
+    list-style:none;margin:0;padding:4px;display:none;}
+  .suggest.open{display:block;}
+  .suggest li{padding:7px 9px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;
+    gap:10px;align-items:center;font-size:.9rem;color:var(--ink);}
+  .suggest li.active{background:var(--chip);}
+  .suggest .kind{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
   .resultline{margin:10px 2px 0;font-size:.85rem;color:var(--muted);}
   ul.cards{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;
     grid-template-columns:repeat(auto-fill,minmax(300px,1fr));}
@@ -81,7 +90,10 @@
 <main>
   <div class="controls">
     <div class="row">
-      <input type="search" id="q" placeholder="Search title, composer or song name…" autocomplete="off">
+      <div class="searchbox">
+        <input type="search" id="q" placeholder="Search a song, composer or singer…" autocomplete="off" aria-autocomplete="list">
+        <ul class="suggest" id="suggest" role="listbox"></ul>
+      </div>
       <select id="lang"><option value="">All languages</option></select>
       <select id="composer"><option value="">All composers</option></select>
       <select id="script">
@@ -158,7 +170,7 @@ function fmtDur(s){ s=parseInt(s||"0",10)||0; const m=Math.floor(s/60), ss=Strin
   return m+":"+ss; }
 function esc(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-let DATA=[];
+let DATA=[], SUGG=[], activeIdx=-1;
 const el=id=>document.getElementById(id);
 
 fetch("daasoham_videos.csv").then(r=>{
@@ -189,14 +201,72 @@ function buildFilters(){
   const total=DATA.length, withLyr=DATA.filter(hasAnyLyrics).length;
   const latest=DATA.map(d=>d.upload_date).filter(Boolean).sort().pop()||"";
   el("counts").textContent=total+" songs · "+withLyr+" with lyrics · latest upload "+latest;
-  ["q","lang","composer","script","type","sort"].forEach(id=>
-    el(id).addEventListener(id==="q"?"input":"change",render));
+  ["lang","composer","script","type","sort"].forEach(id=>
+    el(id).addEventListener("change",render));
+  buildSuggestIndex();
+  el("q").addEventListener("input",()=>{ showSuggest(); render(); });
+  el("q").addEventListener("keydown",onSearchKey);
+  el("q").addEventListener("focus",showSuggest);
+  el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
 }
 
 function hasAnyLyrics(d){ return SCRIPT_COLS.some(([c])=>d[c]); }
 
+// Smart search: drop filler words, then require every remaining word to appear.
+const STOP=new Set(("show me my the a an of for and or to see all this that please "+
+  "find list give want search songs song video videos by with in on is are who which what sung composed").split(/\s+/));
+function tokens(s){ return (s||"").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean); }
+function queryTokens(s){ const all=tokens(s); const kept=all.filter(w=>!STOP.has(w)); return kept.length?kept:all; }
+
+// Type-ahead suggestions: composers, singers and song names.
+function buildSuggestIndex(){
+  const comp=new Map(), sing=new Map(), songs=new Map();
+  DATA.forEach(d=>{
+    if(d.composer) comp.set(d.composer,(comp.get(d.composer)||0)+1);
+    if(d.singer) sing.set(d.singer,(sing.get(d.singer)||0)+1);
+    const s=(d.song_name||d.title||"").trim(), k=s.toLowerCase();
+    if(s && !songs.has(k)) songs.set(k,s);
+  });
+  SUGG=[];
+  comp.forEach((n,name)=>SUGG.push({label:name,kind:"composer",count:n,term:name}));
+  sing.forEach((n,name)=>SUGG.push({label:name,kind:"singer",count:n,term:name}));
+  songs.forEach(name=>SUGG.push({label:name,kind:"song",count:0,term:name}));
+}
+function showSuggest(){
+  const raw=el("q").value.trim(), box=el("suggest"), toks=queryTokens(raw);
+  if(!raw || !toks.length){ box.classList.remove("open"); box.innerHTML=""; return; }
+  const scored=[];
+  for(const s of SUGG){
+    const hay=s.label.toLowerCase();
+    if(toks.every(t=>hay.includes(t))){
+      let score=(s.kind==="composer"?0:s.kind==="singer"?1:2);
+      if(hay.startsWith(toks[0])) score-=0.5;
+      scored.push([score,s]);
+    }
+  }
+  scored.sort((a,b)=>a[0]-b[0] || (b[1].count-a[1].count) || a[1].label.localeCompare(b[1].label));
+  const top=scored.slice(0,8).map(x=>x[1]);
+  if(!top.length){ box.classList.remove("open"); box.innerHTML=""; return; }
+  box.innerHTML=top.map((s,i)=>'<li role="option" data-term="'+esc(s.term)+'"'+(i===0?' class="active"':'')+'>'+
+    '<span>'+esc(s.label)+'</span><span class="kind">'+s.kind+(s.count?' · '+s.count:'')+'</span></li>').join("");
+  box.classList.add("open"); activeIdx=0;
+  box.querySelectorAll("li").forEach(li=>li.addEventListener("mousedown",e=>{e.preventDefault();pickSuggest(li.dataset.term);}));
+}
+function pickSuggest(term){ el("q").value=term; const box=el("suggest"); box.classList.remove("open"); box.innerHTML=""; activeIdx=-1; render(); }
+function onSearchKey(e){
+  const box=el("suggest"); if(!box.classList.contains("open")) return;
+  const items=[...box.querySelectorAll("li")]; if(!items.length) return;
+  if(e.key==="ArrowDown"){e.preventDefault(); activeIdx=(activeIdx+1)%items.length;}
+  else if(e.key==="ArrowUp"){e.preventDefault(); activeIdx=(activeIdx-1+items.length)%items.length;}
+  else if(e.key==="Enter"){ e.preventDefault(); if(items[activeIdx]) pickSuggest(items[activeIdx].dataset.term); return; }
+  else if(e.key==="Escape"){ box.classList.remove("open"); return; }
+  else return;
+  items.forEach((li,i)=>li.classList.toggle("active",i===activeIdx));
+  items[activeIdx].scrollIntoView({block:"nearest"});
+}
+
 function render(){
-  const q=el("q").value.trim().toLowerCase();
+  const qToks=queryTokens(el("q").value);
   const lang=el("lang").value, composer=el("composer").value, script=el("script").value, type=el("type").value, sort=el("sort").value;
   let out=DATA.filter(d=>{
     if(lang && d.song_language!==lang) return false;
@@ -204,9 +274,9 @@ function render(){
     if(type && d.type!==type) return false;
     if(script==="__any" && !hasAnyLyrics(d)) return false;
     else if(script && script!=="__any" && !d[script]) return false;
-    if(q){
-      const hay=(d.title+" "+d.song_name+" "+d.composer+" "+d.singer).toLowerCase();
-      if(!hay.includes(q)) return false;
+    if(qToks.length){
+      const hay=(d.title+" "+d.song_name+" "+d.composer+" "+d.composer_credit_text+" "+d.singer).toLowerCase();
+      if(!qToks.every(t=>hay.includes(t))) return false;
     }
     return true;
   });
