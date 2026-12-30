@@ -87,6 +87,16 @@
     background:#fbf6ef;border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
   .pdf{font-size:.78rem;margin-top:6px;}
   .empty{padding:40px 10px;text-align:center;color:var(--muted);}
+  .lyrics-modal{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;}
+  .lyrics-modal.open{display:flex;}
+  .lm-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .lm-title{flex:1;min-width:0;font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lm-x{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit;font-size:.85rem;color:var(--ink);}
+  .lm-copy{font-size:.85rem;padding:6px 11px;}
+  .lm-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .lm-tab{font-size:.85rem;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer;}
+  .lm-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .lm-body{flex:1;overflow:auto;padding:22px 18px 48px;white-space:pre-wrap;font-size:1.3rem;line-height:1.95;max-width:720px;width:100%;margin:0 auto;color:var(--ink);}
   footer{max-width:1040px;margin:24px auto 40px;padding:14px 16px;color:var(--muted);
     font-size:.8rem;border-top:1px solid var(--line);}
   footer a{color:var(--accent);}
@@ -140,6 +150,17 @@
   <ul class="cards" id="cards"></ul>
   <div class="loading" id="status">Loading songs…</div>
 </main>
+
+<div class="lyrics-modal" id="lyrModal" aria-hidden="true">
+  <div class="lm-bar">
+    <span class="lm-title" id="lmTitle"></span>
+    <a class="btn" id="lmPdf" href="#" target="_blank" rel="noopener" style="display:none">📄 PDF</a>
+    <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
+    <button class="lm-x" id="lmClose" type="button">✕ Close</button>
+  </div>
+  <div class="lm-tabs" id="lmTabs"></div>
+  <div class="lm-body" id="lmBody"></div>
+</div>
 
 <footer>
   Unofficial catalog of publicly available information from the Daasoham YouTube channel
@@ -230,6 +251,9 @@ function buildFilters(){
   el("q").addEventListener("keydown",onSearchKey);
   el("q").addEventListener("focus",showSuggest);
   el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
+  el("lmClose").addEventListener("click",closeLyrics);
+  el("lmCopy").addEventListener("click",copyLyrics);
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el("lyrModal").classList.contains("open")) closeLyrics(); });
 }
 
 // Deep links: restore filters/search from the URL on load, and keep the URL in
@@ -378,8 +402,7 @@ function render(){
   const cards=el("cards");
   if(!out.length){ cards.innerHTML='<li class="empty">No songs match these filters.</li>'; return; }
   cards.innerHTML=out.map(cardHTML).join("");
-  cards.querySelectorAll(".btn.lyr").forEach(b=>b.addEventListener("click",toggleLyrics));
-  cards.querySelectorAll(".ltab").forEach(t=>t.addEventListener("click",switchTab));
+  cards.querySelectorAll(".btn.lyr").forEach(b=>b.addEventListener("click",openLyrics));
 }
 
 function cardHTML(d){
@@ -393,16 +416,9 @@ function cardHTML(d){
   if(d.composer) metaBits.push("<b>"+esc(d.composer)+"</b>");
   if(d.upload_date) metaBits.push(esc(d.upload_date));
   metaBits.push(fmtViews(d.views)+" views");
-  const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">Lyrics</button>':'';
-  let lyricsBox='';
-  if(scripts.length){
-    const tabs=scripts.map(([c,label],k)=>'<span class="ltab'+(k===0?" active":"")+'" data-col="'+c+'">'+esc(label)+'</span>').join("");
-    const body=esc(d[scripts[0][0]]);
-    let pdf = d.lyrics_pdf_link?'<div class="pdf">📄 <a href="'+esc(d.lyrics_pdf_link)+'" target="_blank" rel="noopener">Lyrics PDF</a></div>':'';
-    lyricsBox='<div class="lyrics"><div class="ltabs">'+tabs+'</div><div class="lbody">'+body+'</div>'+pdf+'</div>';
-  } else if(d.lyrics_in_subtitles==="yes"){
-    lyricsBox='<div class="meta" style="margin-top:2px">Lyrics shown in the video subtitles (CC).</div>';
-  }
+  const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">📖 Lyrics</button>':'';
+  const lyricsBox=(!scripts.length && d.lyrics_in_subtitles==="yes")
+    ? '<div class="meta" style="margin-top:2px">Lyrics shown in the video subtitles (CC).</div>' : '';
   const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/hqdefault.jpg';
   return '<li class="card" data-id="'+esc(d.video_id)+'">'+
     '<a class="thumb" href="'+esc(d.url)+'" target="_blank" rel="noopener">'+
@@ -419,15 +435,28 @@ function cardHTML(d){
     '</div></li>';
 }
 
-function toggleLyrics(e){
-  const box=e.target.closest(".body").querySelector(".lyrics");
-  if(box) box.classList.toggle("open");
+// Full-screen lyrics / sing-along view: large text, a tab per script, copy.
+function openLyrics(e){
+  const card=e.target.closest(".card"); const d=DATA.find(x=>x.video_id===card.dataset.id); if(!d) return;
+  const scripts=SCRIPT_COLS.filter(([c])=>d[c]); if(!scripts.length) return;
+  el("lmTitle").textContent=d.title;
+  const tabs=el("lmTabs");
+  tabs.innerHTML=scripts.map(([c,label],i)=>'<button class="lm-tab'+(i===0?" active":"")+'" type="button" data-col="'+c+'">'+esc(label)+'</button>').join("");
+  tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
+  setLyrTab(d, tabs.querySelector(".lm-tab"));
+  const pdf=el("lmPdf");
+  if(d.lyrics_pdf_link){ pdf.href=d.lyrics_pdf_link.split(/\s+/)[0]; pdf.style.display=""; } else { pdf.style.display="none"; }
+  const m=el("lyrModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
 }
-function switchTab(e){
-  const card=e.target.closest(".card"); const col=e.target.dataset.col;
-  const d=DATA.find(x=>x.video_id===card.dataset.id); if(!d) return;
-  card.querySelectorAll(".ltab").forEach(t=>t.classList.toggle("active",t===e.target));
-  card.querySelector(".lbody").textContent=d[col]||"";
+function setLyrTab(d,btn){
+  const col=btn.dataset.col;
+  el("lmTabs").querySelectorAll(".lm-tab").forEach(x=>x.classList.toggle("active",x===btn));
+  const body=el("lmBody"); body.textContent=d[col]||""; body.scrollTop=0;
+}
+function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
+function copyLyrics(){
+  const txt=el("lmBody").textContent||""; if(!navigator.clipboard) return;
+  navigator.clipboard.writeText(txt).then(()=>{ const b=el("lmCopy"); b.textContent="Copied ✓"; setTimeout(()=>{b.textContent="Copy";},1300); }).catch(()=>{});
 }
 </script>
 </body>
