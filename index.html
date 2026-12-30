@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Madhwa Daasoham — Song Catalog</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b8541f'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff' font-family='serif'>%E2%99%AA</text></svg>">
+<title>Madhwa Daasoham — Song Catalogue</title>
 <meta name="description" content="Search every song on the Daasoham YouTube channel — Kannada Haridasa songs, Sanskrit stotras and chants — with composer, singer, lyrics in multiple scripts, upload dates, views and links.">
 <link rel="canonical" href="https://balaji4aws.github.io/madhwa-daasoham/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Madhwa Daasoham">
-<meta property="og:title" content="Madhwa Daasoham — Song Catalog">
+<meta property="og:title" content="Madhwa Daasoham — Song Catalogue">
 <meta property="og:description" content="A searchable catalogue of every song on the Daasoham YouTube channel — composer, singer, lyrics in multiple scripts, dates and views.">
 <meta property="og:url" content="https://balaji4aws.github.io/madhwa-daasoham/">
 <meta property="og:image" content="https://balaji4aws.github.io/madhwa-daasoham/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Madhwa Daasoham — Song Catalog">
+<meta name="twitter:title" content="Madhwa Daasoham — Song Catalogue">
 <meta name="twitter:description" content="A searchable catalogue of every song on the Daasoham YouTube channel — composer, singer, lyrics, dates and views.">
 <meta name="twitter:image" content="https://balaji4aws.github.io/madhwa-daasoham/og-image.png">
 <style>
@@ -54,6 +55,7 @@
   .resultrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 2px 0;}
   .resultline{font-size:.85rem;color:var(--muted);}
   .playall{background:var(--accent);color:#fff;border-color:var(--accent);font-size:.82rem;padding:6px 12px;}
+  .clearbtn{font-size:.82rem;padding:6px 12px;}
   .playall:hover{background:#9a4518;}
   .discover{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 2px 2px;}
   .discover .dlabel{font-size:.8rem;color:var(--muted);margin-right:2px;}
@@ -117,7 +119,7 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>Madhwa Daasoham — Song Catalog</h1>
+    <h1>Madhwa Daasoham — Song Catalogue</h1>
     <p>Browse and search every song on the Daasoham YouTube channel: Kannada devaranamas of the Haridasas, Sanskrit stotras and serialized recitations.</p>
     <div class="counts" id="counts">Loading catalog…</div>
   </div>
@@ -157,6 +159,7 @@
     <div class="resultrow">
       <span class="resultline" id="resultline"></span>
       <button class="btn playall" id="playAll" type="button" hidden>▶ Play all on YouTube</button>
+      <button class="btn clearbtn" id="clearBtn" type="button" hidden>✕ Clear filters</button>
     </div>
   </div>
 
@@ -216,6 +219,8 @@ function parseCSV(text){
   return rows;
 }
 
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m?(+m[3])+" "+MON[+m[2]-1]+" "+m[1]:(s||""); }
 function fmtViews(n){ n=parseInt(n||"0",10)||0;
   if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1)+"M";
   if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1)+"K";
@@ -272,6 +277,7 @@ function buildFilters(){
   el("lmClose").addEventListener("click",closeLyrics);
   el("lmCopy").addEventListener("click",copyLyrics);
   el("playAll").addEventListener("click",playAll);
+  el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   el("lyrModal").addEventListener("click",e=>{ if(e.target===el("lyrModal")) closeLyrics(); });
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el("lyrModal").classList.contains("open")) closeLyrics(); });
@@ -444,6 +450,7 @@ function render(){
   const pa=el("playAll");
   if(out.length){ pa.hidden=false; pa.textContent = out.length>50 ? "▶ Play first 50 of "+out.length+" on YouTube" : "▶ Play all "+out.length+" on YouTube"; }
   else { pa.hidden=true; }
+  el("clearBtn").hidden = !(el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
   const cards=el("cards");
   if(!out.length){ cards.innerHTML='<li class="empty">No songs match these filters.</li>'; currentOut=[]; rendered=0; return; }
   cards.innerHTML=""; currentOut=out; rendered=0; renderMore();
@@ -471,7 +478,7 @@ function cardHTML(d){
     .map(name=>'<span class="chip">'+esc(name)+'</span>').join("");
   const metaBits=[];
   if(d.composer) metaBits.push("<b>"+esc(d.composer)+"</b>");
-  if(d.upload_date) metaBits.push(esc(d.upload_date));
+  if(d.upload_date) metaBits.push(esc(fmtDate(d.upload_date)));
   metaBits.push(fmtViews(d.views)+" views");
   const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">📖 Lyrics</button>':'';
   const lyricsBox=(!scripts.length && d.lyrics_in_subtitles==="yes")
@@ -518,8 +525,16 @@ function setLyrTab(d,btn){
 }
 function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
 function copyLyrics(){
-  const txt=el("lmBody").textContent||""; if(!navigator.clipboard) return;
-  navigator.clipboard.writeText(txt).then(()=>{ const b=el("lmCopy"); b.textContent="Copied ✓"; setTimeout(()=>{b.textContent="Copy";},1300); }).catch(()=>{});
+  const txt=el("lmBody").textContent||""; if(!txt) return;
+  const done=()=>{ const b=el("lmCopy"); b.textContent="Copied ✓"; setTimeout(()=>{b.textContent="Copy";},1300); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  } else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){   // execCommand path for iframes without clipboard permission
+  try{ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok=document.execCommand("copy"); document.body.removeChild(ta); if(ok) done(); }catch(e){}
 }
 </script>
 </body>
