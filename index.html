@@ -424,7 +424,9 @@ function cardHTML(d){
   const scripts=SCRIPT_COLS.filter(([c])=>d[c]);
   const langTitle=d.song_language_basis?' title="'+esc(d.song_language_basis)+'"':'';
   const langChip=d.song_language&&d.song_language!=="Unknown"?'<span class="chip lang"'+langTitle+'>'+esc(d.song_language)+'</span>':'';
-  const scriptChips=scripts.map(([,label])=>'<span class="chip">'+esc(label.split(" ").pop())+'</span>').join("");
+  const scriptChips=scripts.map(([,label])=>label.split(" ").pop())
+    .filter(name=>name!==d.song_language)   // don't repeat the language name (the green chip already shows it)
+    .map(name=>'<span class="chip">'+esc(name)+'</span>').join("");
   const metaBits=[];
   if(d.composer) metaBits.push("<b>"+esc(d.composer)+"</b>");
   if(d.upload_date) metaBits.push(esc(d.upload_date));
