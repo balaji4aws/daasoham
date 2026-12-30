@@ -47,6 +47,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 **What each song shows**
 - Thumbnail, length, composer (tap it to see all songs by that composer), the music director when one is credited, upload date and view count, and a "New" badge on songs added in the last 30 days.
 - The lyrics on the page, with a tab per script (Kannada, Devanagari, Telugu, Tamil, Malayalam, Roman), shown exactly as the channel typed them, with A−/A+ buttons to enlarge the text (the choice is remembered on the device). When you searched for a line of the lyrics, that line is highlighted and scrolled to.
+- **Read any song in the script you know.** Besides the scripts the channel typed, each song offers Kannada, Devanagari, Telugu, Tamil and Roman as extra tabs marked "auto", converted on the spot. This is a *transliteration* (same sounds, different letters), not a translation; it is marked best-effort, and Tamil is only approximate because its script cannot show some sounds (kha/ga/gha and the like). The converter is a small library loaded only the first time you use it.
 - Thumbnails load at a lighter size to save mobile data.
 - A lyrics-PDF link when the channel gave one, or a note when the lyrics are only in the video's subtitles.
 - A "best guess" note when the sung language was inferred rather than stated by the channel.

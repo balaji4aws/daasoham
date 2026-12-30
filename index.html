@@ -151,6 +151,11 @@
   mark.hl{background:#ffe08a;color:#2b2420;border-radius:3px;padding:0 1px;}
   html[data-theme="dark"] mark.hl{background:#7a5a12;color:#fff;}
   .mus{color:var(--muted);}
+  .lm-tab.conv{opacity:.9;}
+  .convtag{font-size:.6rem;background:var(--chip);color:var(--chip-ink);padding:0 4px;border-radius:4px;margin-left:4px;vertical-align:middle;text-transform:uppercase;letter-spacing:.02em;}
+  .lm-tab.active .convtag{background:rgba(255,255,255,.25);color:#fff;}
+  .xnote{font-size:.8rem;line-height:1.4;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;}
+  .xbusy{color:var(--muted);}
   .sotd{display:flex;align-items:center;gap:12px;margin:12px 2px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);}
   .sotd:empty{display:none;}
   .sotd-label{font-size:.72rem;font-weight:700;color:var(--accent);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;}
@@ -709,16 +714,37 @@ function openLyrics(e){
 }
 // Open the centered lyrics view for one song. Works from a card tap or a shared
 // ?song=<id> link. Falls back to a short note when the song has no typed lyrics.
+// --- On-demand transliteration: show a song in a script it was not typed in.
+// The library (sanscript.js, ~150KB gzipped) is loaded lazily on first use. ---
+const XLIT={lyrics_devanagari:"devanagari",lyrics_kannada:"kannada",lyrics_telugu:"telugu",lyrics_tamil:"tamil",lyrics_malayalam:"malayalam",lyrics_english:"iast"};
+const TARGET_COLS=new Set(["lyrics_kannada","lyrics_devanagari","lyrics_telugu","lyrics_tamil","lyrics_english"]);
+// source priority: lossless Indic scripts first, Tamil/Roman last (lossy sources)
+const SRC_PRIORITY=[["lyrics_devanagari","devanagari"],["lyrics_kannada","kannada"],["lyrics_telugu","telugu"],["lyrics_malayalam","malayalam"],["lyrics_tamil","tamil"],["lyrics_english","iast"]];
+const SRCNAME={devanagari:"Devanagari",kannada:"Kannada",telugu:"Telugu",malayalam:"Malayalam",tamil:"Tamil",iast:"Roman"};
+let _scLoad=null;
+function loadSanscript(){
+  if(window.Sanscript) return Promise.resolve(window.Sanscript);
+  if(_scLoad) return _scLoad;
+  _scLoad=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="sanscript.js"; s.async=true;
+    s.onload=()=>res(window.Sanscript); s.onerror=rej; document.head.appendChild(s); });
+  return _scLoad;
+}
+function xlitSource(d){ for(const [c,s] of SRC_PRIORITY){ if(d[c]&&d[c].trim()) return [d[c],s]; } return null; }
+
 function showLyrics(d){
-  const scripts=SCRIPT_COLS.filter(([c])=>d[c]);
+  const native=SCRIPT_COLS.filter(([c])=>d[c]);
   el("lmTitle").textContent=d.title;
   const tabs=el("lmTabs"), body=el("lmBody"), copy=el("lmCopy");
-  if(scripts.length){
+  if(native.length){
     copy.style.display=""; tabs.style.display="";
-    tabs.innerHTML=scripts.map(([c,label],i)=>'<button class="lm-tab'+(i===0?" active":"")+'" type="button" data-col="'+c+'">'+esc(label)+'</button>').join("");
+    // native (typed) tabs first, then an "auto" tab for each target script not typed
+    const defs=[...native, ...SCRIPT_COLS.filter(([c])=>!d[c]&&TARGET_COLS.has(c))];
+    tabs.innerHTML=defs.map(([c,label])=>{ const conv=!d[c];
+      return '<button class="lm-tab'+(conv?" conv":"")+'" type="button" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">auto</span>':'')+'</button>'; }).join("");
     tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
-    const qToks=queryTokens(el("q").value); let initial=tabs.querySelector(".lm-tab");
-    if(qToks.length) for(const t of tabs.querySelectorAll(".lm-tab")){ if(qToks.some(tok=>fold(d[t.dataset.col]||"").includes(tok))){ initial=t; break; } }
+    const qToks=queryTokens(el("q").value);
+    let initial=tabs.querySelector('.lm-tab[data-conv="0"]')||tabs.querySelector(".lm-tab");
+    if(qToks.length) for(const t of tabs.querySelectorAll('.lm-tab[data-conv="0"]')){ if(qToks.some(tok=>fold(d[t.dataset.col]||"").includes(tok))){ initial=t; break; } }
     setLyrTab(d, initial);
   } else {
     copy.style.display="none"; tabs.style.display="none"; tabs.innerHTML="";
@@ -733,15 +759,29 @@ function showLyrics(d){
   const m=el("lyrModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{ const hl=el("lmBody").querySelector(".hl"); if(hl) hl.scrollIntoView({block:"center"}); });
 }
-function setLyrTab(d,btn){
-  const col=btn.dataset.col;
-  el("lmTabs").querySelectorAll(".lm-tab").forEach(x=>x.classList.toggle("active",x===btn));
-  const body=el("lmBody"), text=d[col]||"", qToks=queryTokens(el("q").value);
+function renderLyrBody(body,text){
+  const qToks=queryTokens(el("q").value);
   if(qToks.length){
-    body.innerHTML=text.split("\n").map(line=>
-      qToks.some(t=>fold(line).includes(t)) ? '<mark class="hl">'+esc(line)+'</mark>' : esc(line)).join("\n");
+    body.innerHTML=text.split("\n").map(line=> qToks.some(t=>fold(line).includes(t)) ? '<mark class="hl">'+esc(line)+'</mark>' : esc(line)).join("\n");
     const hl=body.querySelector(".hl"); body.scrollTop=0; if(hl) hl.scrollIntoView({block:"center"});
   } else { body.textContent=text; body.scrollTop=0; }
+}
+function setLyrTab(d,btn){
+  const col=btn.dataset.col, conv=btn.dataset.conv==="1";
+  el("lmTabs").querySelectorAll(".lm-tab").forEach(x=>x.classList.toggle("active",x===btn));
+  const body=el("lmBody");
+  if(!conv){ renderLyrBody(body, d[col]||""); return; }
+  const src=xlitSource(d);
+  if(!src){ body.textContent="No source lyrics to convert from."; return; }
+  const note='<div class="xnote">Auto-converted from '+SRCNAME[src[1]]+' — spellings may differ'+
+    (XLIT[col]==="tamil"?"; Tamil cannot show some sounds (kha/ga/gha etc.) distinctly":"")+'.</div>';
+  body.innerHTML=note+'<div class="xbusy">Converting…</div>'; body.scrollTop=0;
+  loadSanscript().then(S=>{
+    const act=el("lmTabs").querySelector(".lm-tab.active");
+    if(!act || act.dataset.col!==col) return;   // user switched tabs while it loaded
+    let out=""; try{ out=S.t(src[0], src[1], XLIT[col]); }catch(e){}
+    body.innerHTML=note+(out?'<div class="xtext">'+esc(out)+'</div>':'<div>Could not convert this song.</div>');
+  }).catch(()=>{ body.innerHTML='<div class="xnote">Could not load the converter — you may be offline and it is not cached yet.</div>'; });
 }
 function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
 // Copy a shareable link to this one song: <page>?song=<id>. Opening it shows
@@ -756,7 +796,8 @@ function shareSong(e){
   } else fallbackCopy(link,done);
 }
 function copyLyrics(){
-  const txt=el("lmBody").textContent||""; if(!txt) return;
+  const x=el("lmBody").querySelector(".xtext");
+  const txt=(x?x.textContent:el("lmBody").textContent)||""; if(!txt) return;
   const done=()=>{ const b=el("lmCopy"); b.textContent="Copied ✓"; setTimeout(()=>{b.textContent="Copy";},1300); };
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
