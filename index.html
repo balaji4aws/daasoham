@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Madhwa Daasoham — Song Catalog</title>
 <meta name="description" content="Search every song on the Daasoham YouTube channel — Kannada Haridasa songs, Sanskrit stotras and chants — with composer, singer, lyrics in multiple scripts, upload dates, views and links.">
 <link rel="canonical" href="https://balaji4aws.github.io/madhwa-daasoham/">
@@ -198,7 +199,7 @@ fetch("daasoham_videos.csv").then(r=>{
     o._views=parseInt(o.views||"0",10)||0;
     return o;
   }).filter(o=>o.on_channel!=="no");
-  buildFilters(); render();
+  buildFilters(); applyURL(); render();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
     "This page reads <code>daasoham_videos.csv</code> from the same folder, so open it from a web server "+
@@ -223,6 +224,20 @@ function buildFilters(){
   el("q").addEventListener("keydown",onSearchKey);
   el("q").addEventListener("focus",showSuggest);
   el("q").addEventListener("blur",()=>setTimeout(()=>el("suggest").classList.remove("open"),140));
+}
+
+// Deep links: restore filters/search from the URL on load, and keep the URL in
+// sync so any view can be shared or bookmarked (works standalone and in an iframe).
+const URL_KEYS=["q","lang","composer","script","type","sort"];
+function applyURL(){
+  const p=new URLSearchParams(location.search);
+  URL_KEYS.forEach(k=>{ const v=p.get(k); if(v!=null) el(k).value=v; });
+}
+function syncURL(){
+  const p=new URLSearchParams();
+  URL_KEYS.forEach(k=>{ const v=el(k).value; if(v) p.set(k,v); });
+  const qs=p.toString();
+  history.replaceState(null,"", qs?("?"+qs):location.pathname);
 }
 
 function hasAnyLyrics(d){ return SCRIPT_COLS.some(([c])=>d[c]); }
@@ -283,6 +298,7 @@ function onSearchKey(e){
 function render(){
   const qToks=queryTokens(el("q").value);
   const lang=el("lang").value, composer=el("composer").value, script=el("script").value, type=el("type").value, sort=el("sort").value;
+  syncURL();
   let out=DATA.filter(d=>{
     if(lang && d.song_language!==lang) return false;
     if(composer && d.composer!==composer) return false;
