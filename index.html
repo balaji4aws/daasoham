@@ -414,7 +414,7 @@ function render(){
   el("status").style.display="none";
   el("resultline").textContent=out.length+" of "+DATA.length+" songs";
   const pa=el("playAll");
-  if(out.length){ pa.hidden=false; pa.textContent = out.length>50 ? "▶ Play first 50 on YouTube" : "▶ Play all "+out.length+" on YouTube"; }
+  if(out.length){ pa.hidden=false; pa.textContent = out.length>50 ? "▶ Play first 50 of "+out.length+" on YouTube" : "▶ Play all "+out.length+" on YouTube"; }
   else { pa.hidden=true; }
   const cards=el("cards");
   if(!out.length){ cards.innerHTML='<li class="empty">No songs match these filters.</li>'; currentOut=[]; rendered=0; return; }
