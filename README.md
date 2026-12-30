@@ -1,138 +1,58 @@
-# Madhwa Daasoham: dataset card for LLMs
+# Madhwa Daasoham — Song Catalog
 
-This repository is a dataset: one CSV file, `daasoham_videos.csv`, cataloging every video on the YouTube channel [Daasoham](https://www.youtube.com/@daasoham). The channel publishes Haridasa / Madhwa devotional music: Kannada *dasara padagalu* (songs of the Haridasas), Sanskrit stotras, chants, and serialized readings. Most songs are sung by Venugopal Khatavkar. This card describes what the data contains and how to answer questions from it correctly.
+A searchable catalog of every song on the [Daasoham](https://www.youtube.com/@daasoham) YouTube channel — Kannada *dasara padagalu* (songs of the Haridasas), Sanskrit stotras, chants and serialized recitations, mostly sung by Venugopal Khatavkar.
 
-## Grounding rules (read first)
+## Browse it online
 
-Answer **only from `daasoham_videos.csv`**. Do not hallucinate.
+**▶ [Open the catalog](https://balaji4aws.github.io/madhwa-daasoham/)**
 
-1. **No invented facts.** Never invent or guess a video, title, URL, composer, singer, upload date, view count, language or lyric line. If the CSV doesn't contain it, say "not in this dataset".
-2. **Empty means unknown.** Do not fill an empty cell from general knowledge. For example, don't name a composer the channel didn't credit. If you add outside knowledge, label it clearly as *not from this dataset*.
-3. **Quote lyrics verbatim** from the `lyrics_*` columns, in the script they're in. Don't complete, correct, or re-transliterate them. Don't present a translation or meaning as if it were in the data; this dataset has no translations.
-4. **Compute counts, don't estimate.** Counts, totals, "most viewed" and date windows must come from filtering the rows. If you can't run the filter, say so instead of giving a number.
-5. **Cite every video** with its `url` (or `video_id`) so the answer can be checked.
-6. **Show uncertainty.** `composer`, `singer`, `music_by`, `song_language` and the `lyrics_*` split are derived from free text. If the answer depends on them, mention `song_language_basis` / `composer_credit_text`, or check `description`.
-7. **Data is a snapshot.** Views, likes and the video list are as of the snapshot date below. Say so when answering about "latest" or "current".
-8. **Zero results is a valid answer.** If no row matches, say "none in this dataset" and, if useful, show the closest matches with how they differ. Do not stretch a filter to produce an answer.
+[![The Madhwa Daasoham catalog page](preview.png)](https://balaji4aws.github.io/madhwa-daasoham/)
 
-## File
+Search by song, composer or singer; filter by language, composer or lyrics script; sort by views or date; read the lyrics in each script the channel typed; and click through to watch on YouTube.
 
-- `daasoham_videos.csv`: UTF-8 with BOM, comma-separated, header row.
-- **One row = one YouTube video** (regular video or Short). `video_id` is the unique key.
-- Lyrics and description cells span many lines inside double quotes. Read the file with a CSV parser. The file has many more text lines than rows.
-- Text is in Kannada, Telugu, Tamil, Devanagari, Malayalam and Latin scripts.
-- An empty cell means the video's title/description does not state it. It does not mean the thing does not exist.
+## What this is, and why
 
-## What's in it (snapshot 2026-12-29)
+The Daasoham channel has hundreds of songs, and everything useful about each one — who wrote it, who sings it, the language, the lyrics — is buried in free-text video descriptions. You cannot search or sort that. There is no list of "all the Purandara Dasa songs" or "songs with Telugu lyrics".
 
-**Size:** 485 videos (469 regular, 16 Shorts), uploaded 2019-08-11 to 2026-12-28.
+So this project turns that scattered text into **one clean table**, with a row per video and a column for each useful fact, and puts a **simple web page** on top of it so anyone can browse and search. Two pieces:
 
-**Uploads by year:** 2019: 16 · 2020: 30 · 2021: 108 · 2022: 61 · 2023: 93 · 2024: 70 · 2025: 64 · 2026: 43
+- **`daasoham_videos.csv`** — the data. One row per video: title, composer, singer, upload date, views, duration, link, and the lyrics the channel typed in the description, separated by script (Kannada, Telugu, Devanagari, Tamil, Roman, …).
+- **`index.html`** — the page you see above. It reads the CSV and lets people search, filter, read lyrics and open videos. It is one self-contained file with no logins and nothing to install.
 
-**Length:** median 4 min 29 s. Up to 2 min: 56 · 2 to 7 min: 297 (typical sung song) · 7 to 20 min: 96 · over 20 min: 36 (long recitations, discourses, serialized parts such as *Sumadhwa Vijaya*, *Venkatesha Parijatha*, *Harikathamrutasara*, *Bhagavad Gita*).
+Everything comes from information the channel already made public. Nothing is transcribed from audio, and the facts in free text (composer, singer, language) are read from the description as carefully as possible, with the original description kept in the data so anything can be checked.
 
-**Views:** 144 million in total (view counts as of the 2026-12-03 refresh; the 4 videos added since carry their own current counts). Median 23,388 per video. The most-viewed are:
+## What's inside (snapshot 2026-12-29)
 
-| Views | Title |
+- **485 songs** (469 regular videos, 16 Shorts), uploaded 2019 to 2026, **144 million** views in all.
+- **Sung language:** Kannada 229 · Sanskrit 170 · a few Telugu and Hindi · 81 not labelled.
+- **Lyrics** are in the description for 210 songs, often typed in several scripts at once; a few also link a lyrics PDF.
+- **Most songs (309)** name who wrote them. The most frequent composers:
+
+| Composer | Songs |
 |---|---|
-| 21.6 M | Sri Raghavendra Akshara Malika Stotra |
-| 14.2 M | Sri Raghavendra Stotra (Shree Poornabodha Guru) |
-| 13.8 M | Gajendra Moksha (lyrical video), Sri Vadirajaru |
-| 8.4 M | Gajendra Moksha, Sri Vadirajaru |
-| 6.5 M | Dasanagu Visheshanagu, Kanakadasaru |
+| Prasanna Vitthala Dasa (Pt. Vadirajacharya Karanam) | 51 |
+| Vadirajaru (Sri Vadiraja Tirtha) | 27 |
+| Jagannatha Dasa | 27 |
+| Vijaya Dasa | 23 |
+| Purandara Dasa | 21 |
+| Harapanahalli Bheemavva | 17 |
+| Narayana Panditacharya (Sumadhwa Vijaya) | 16 |
 
-**Sung language** (`song_language`): Kannada 229 · Sanskrit 170 · Telugu 4 · Hindi 1 · Unknown 81. No Marathi songs.
+- **Most-viewed:** Sri Raghavendra Akshara Malika Stotra (21.6 M), Sri Raghavendra Stotra (14.2 M), Gajendra Moksha (13.8 M).
 
-**Composer stated** in 309 of 485 videos. Most frequent:
+## Using the data directly
 
-| Composer | Videos | Sung language |
-|---|---|---|
-| Prasanna Vitthala Dasa (Pt. Vadirajacharya Karanam) | 51 | Kannada 30, Sanskrit 18, Telugu 3 |
-| Vadirajaru (Sri Vadiraja Tirtha) | 27 | Kannada 12, Sanskrit 7, Telugu 1, Unknown 7 |
-| Jagannatha Dasa | 27 | Kannada 24, Sanskrit 3 |
-| Vijaya Dasa | 23 | Kannada 23 |
-| Purandara Dasa | 21 | Kannada 21 |
-| Harapanahalli Bheemavva | 17 | Kannada 17 |
-| Narayana Panditacharya | 16 | Sanskrit 16 (Sumadhwa Vijaya) |
-| Madhwacharya | 12 | Sanskrit 10, Kannada 1, Unknown 1 |
-| Prasanna Venkata Dasa, Vyasarajaru, Sri Gokavi Anantaryaru | 6 each | |
-| Kanaka Dasa, Sripadarajaru, Sri Satyatma Teertharu | 4 each | |
+The CSV is self-describing — open it in Excel, Google Sheets, a notebook, or hand it to an AI assistant. A few things worth knowing so it isn't misread:
 
-88 distinct composer values in total.
+- **An empty cell means the channel didn't state it**, not that it doesn't exist.
+- **Script is not language.** Lyrics typed in Telugu script are usually still a Kannada song; the channel often types one song in four or five scripts.
+- **Two different Vadirajas:** *Vadirajaru* is the 16th-century saint; *Prasanna Vitthala Dasa (Pt. Vadirajacharya Karanam)* is a modern composer. They are kept separate.
+- **"About" is not "by":** a "Vadiraja Stuti" is a song *about* that saint, not one he wrote.
+- **Lyrics are shown exactly as the channel typed them** (transliterations, not translations), and some songs have lyrics only on-screen or in subtitles, which are not in the file.
+- **Numbers are a snapshot;** views and the song list are as of the date above.
 
-**Lyrics:** 210 videos have lyrics in the description. Coverage by script:
+The full list of columns and how each is derived is in [`DESIGN.md`](DESIGN.md).
 
-| Column | Videos |
-|---|---|
-| `lyrics_english` (Latin transliteration) | 171 |
-| `lyrics_kannada` | 148 |
-| `lyrics_devanagari` | 96 |
-| `lyrics_telugu` | 57 |
-| `lyrics_tamil` | 44 |
-| `lyrics_malayalam` | 5 |
+## Note
 
-Many videos give the same lyrics in several scripts: 92 videos carry 3 or more. In addition, 18 videos link a lyrics PDF, 28 say their lyrics are in the subtitles (CC), and 186 titles say "With Lyrics" (usually on-screen lyrics). 286 videos have no lyrics text in the description.
-
-## Columns
-
-| Column | Type | Meaning |
-|---|---|---|
-| `video_id` | string | YouTube video ID (unique) |
-| `url` | string | Watch link |
-| `type` | `video` / `short` | Regular video or Short. Shorts are often excerpts or teasers of a full video |
-| `title` | string | Full title |
-| `song_name` | string | Title up to the first `\|` |
-| `details_fetched` | `yes` / `no` | If `no`, only title, views and duration are available |
-| `on_channel` | `yes` / `no` | `no` = later removed or made private. Last known data is kept |
-| `upload_date` | date | `YYYY-MM-DD` |
-| `views`, `likes`, `comments` | integer | As of the snapshot |
-| `duration_sec` | integer | Length in seconds |
-| `composer` | string | Who **wrote** it. Standard name where known, otherwise as credited |
-| `composer_found_in` | string | Where the credit is: `description: written by` (the channel's explicit credit), `title` or `description` |
-| `composer_credit_text` | string | The credit exactly as the channel wrote it |
-| `singer` | string | Who sings |
-| `music_by` | string | Who set the music / tune |
-| `song_language` | `Kannada` / `Sanskrit` / `Telugu` / `Hindi` / `Unknown` | Language the song is **sung** in |
-| `song_language_basis` | string | Evidence for `song_language`. Starts with `channel says:` when the channel states the language itself (strongest). Otherwise it names the clue used: lyric words, title words, a stotra-type title, or a Haridasa composer |
-| `lyrics_in_description` | `yes` / `no` | Description has lyrics text or a lyrics PDF link |
-| `lyrics_scripts` | string | Scripts the description's lyrics are typed in, `; `-separated |
-| `lyrics_kannada` … `lyrics_malayalam` | text | Lyrics typed in that script |
-| `lyrics_english` | text | Lyrics in Latin letters (transliteration, not a translation) |
-| `lyrics_pdf_link` | string | Lyrics PDF link(s) |
-| `lyrics_in_subtitles` | `yes` / `no` | Channel says lyrics are in subtitles (CC). Those lyrics are not in this file |
-| `title_says_with_lyrics` | `yes` / `no` | Title says "With Lyrics" (usually on-screen in the video) |
-| `title_scripts` | string | Scripts used in the title |
-| `tags` | string | YouTube tags, `; `-separated |
-| `first_seen` | date | When the video first appeared in this dataset |
-| `description_changed_on`, `title_changed_on` | date | Latest snapshot that found the description / title edited. Empty = unchanged |
-| `description` | text | Full description (ground truth for every parsed column) |
-
-## Rules for answering
-
-1. **Script is not language.** `lyrics_telugu` filled in means the lyrics are *typed* in Telugu script. The song can still be Kannada; the channel often types one Kannada song in 4 or 5 scripts. "Telugu song" → `song_language = Telugu`. "Telugu lyrics" → `lyrics_telugu` non-empty.
-2. **Match composers on `composer` first.** Then search `title`, `composer_credit_text` and `description` in all scripts for spellings: Purandara Dasa = Purandara Dasaru = Purandararu = ಪುರಂದರ = పురందర.
-3. **"By" is not "about".** "Jayateertha Ashtakam" and "Vadiraja Stuti" are songs *about* those saints, not *by* them.
-4. **Two Vadirajas:** `Vadirajaru` is the 16th-century saint. `Prasanna Vitthala Dasa (Pt. Vadirajacharya Karanam)` is a modern composer whose pen name is Prasanna Vitthala. Keep them separate.
-5. **No lyrics here ≠ no lyrics.** Lyrics may only be on screen, in subtitles or in a PDF. Say which.
-6. **Time windows** ("last 6 months") use `upload_date`, counted back from today's date.
-7. **Song vs recitation:** sung songs are mostly 2 to 7 minutes. Stotras, chants (*japa*), discourses and numbered serial parts are separate kinds of content.
-8. **State whether Shorts are included** in counts and lists.
-9. `composer`, `singer`, `music_by`, `song_language` and the `lyrics_*` columns are derived from free text. When a precise answer matters, confirm against `description`.
-10. **Always include `url`** when listing videos.
-
-## Example filters
-
-| Question | Filter |
-|---|---|
-| Purandara Dasa songs from the last 6 months with Telugu lyrics | `composer = Purandara Dasa` AND `upload_date >= today − 6 months` AND `lyrics_telugu` non-empty |
-| Songs sung in Telugu | `song_language = Telugu` |
-| Short Kannada songs with Kannada lyrics | `song_language = Kannada` AND `lyrics_kannada` non-empty AND `duration_sec` 120 to 420 |
-| Most-viewed Vijaya Dasa songs | `composer = Vijaya Dasa`, sort by `views` descending |
-| Lyrics only in subtitles | `lyrics_in_subtitles = yes` AND `lyrics_in_description = no` |
-| Recently changed or added | `description_changed_on` / `title_changed_on` non-empty, or latest `first_seen` |
-
-## Source
-
-How the columns are derived is described in `DESIGN.md`. For answering questions, this README and the CSV are enough.
-
-Public YouTube metadata of the Daasoham channel: titles, descriptions, tags, counts and dates. Nothing is transcribed from audio. All content belongs to the Daasoham channel. This dataset is unofficial.
+Unofficial. All songs and content belong to the Daasoham channel; this is just a catalog of its public information, made by a listener.
