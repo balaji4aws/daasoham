@@ -12,9 +12,9 @@ A simple website that gathers every song from the Daasoham channel into one plac
 
 ## Why I built it?
 
-The channel has hundreds of songs, and everything about each one sits inside its video description. To find a particular kind of song you had to open video after video and read each one. There was no way to simply search.
+The channel has hundreds of songs, and everything about each one sits inside its video description. To find a particular kind of song you had to open video after video and read each one. There was no way to simply search or sort them.
 
-I wanted to be able to ask things like "show me the songs of Purandara Dasa" or "which songs have the words written out" and get an answer in seconds. So I made this.
+I wanted to be able to type a name like "Purandara" and instantly see all his songs, or pick a filter to list only the songs whose words are written out. So I made this.
 
 ## How to use it?
 
