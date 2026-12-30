@@ -40,9 +40,13 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 **Discover**
 - A "Song of the day" — the same pick for everyone each day, changing at midnight.
 - Quick-pick chips for the top composers, a "Surprise me" random song, and a "Stats" panel with the collection broken down by language and by year.
+- "Recently viewed" picks up the songs whose lyrics you last opened; "Shuffle play" opens a random YouTube queue of the current list.
 
 **Reading**
 - A light/dark theme toggle, remembered on the device (and it follows your system setting the first time).
+- A "Dual" view shows a second script under each line (Roman by default) — handy for singing along in a script you don't read; it is machine-made and marked not human-verified.
+- Print a clean lyrics sheet for pooja, and get around by keyboard (`/` to search, ←/→ to switch script tabs, Esc to close).
+- At the foot of the lyrics view, "More by this composer" links keep you browsing.
 
 **What each song shows**
 - Thumbnail, length, composer (tap it to see all songs by that composer), the music director when one is credited, upload date and view count, and a "New" badge on songs added in the last 30 days.

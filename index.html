@@ -127,7 +127,8 @@
   .lyrics-modal{position:fixed;inset:0;z-index:60;background:rgba(20,10,0,.55);display:none;align-items:center;justify-content:center;padding:18px;}
   .lyrics-modal.open{display:flex;}
   .lm-box{background:var(--bg);width:min(640px,94vw);max-height:85vh;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(0,0,0,.4);}
-  .lm-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .lm-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .btn.on{background:var(--accent);color:#fff;border-color:var(--accent);}
   .lm-title{flex:1;min-width:0;font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .lm-x{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit;font-size:.85rem;color:var(--ink);}
   .lm-copy{font-size:.85rem;padding:6px 11px;}
@@ -156,6 +157,23 @@
   .lm-tab.active .convtag{background:rgba(255,255,255,.25);color:#fff;}
   .xnote{font-size:.8rem;line-height:1.4;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;}
   .xbusy{color:var(--muted);}
+  .dpair{margin:0 0 .55em;} .dp2{font-size:.68em;color:var(--muted);margin-top:.05em;}
+  .lm-related{padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:.82rem;color:var(--muted);line-height:1.7;}
+  .lm-related:empty{display:none;}
+  .lm-related b{color:var(--ink);font-weight:600;}
+  .lm-related a{color:var(--accent);cursor:pointer;text-decoration:none;}
+  .lm-related a:hover{text-decoration:underline;}
+  @media print{
+    header, main, footer, .theme-toggle { display:none !important; }
+    .lyrics-modal{position:static !important;display:block !important;background:#fff !important;padding:0 !important;}
+    .lyrics-modal:not(.open){display:none !important;}
+    .lm-box{box-shadow:none !important;max-height:none !important;width:auto !important;border:none !important;}
+    .lm-bar .lm-size, .lm-bar .lm-copy, .lm-bar .lm-x, .lm-bar #lmPdf, .lm-bar .lm-dual, .lm-bar .lm-print,
+    .lm-tabs .lm-tab:not(.active), .lm-related, .xnote, .convtag { display:none !important; }
+    .lm-tabs{border:none !important;} .lm-title{font-size:1.1rem !important;}
+    .lm-body{overflow:visible !important;max-height:none !important;color:#000 !important;font-size:1.05rem !important;}
+    .dp2{color:#555 !important;}
+  }
   .sotd{display:flex;align-items:center;gap:12px;margin:12px 2px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);}
   .sotd:empty{display:none;}
   .sotd-label{font-size:.72rem;font-weight:700;color:var(--accent);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;}
@@ -243,11 +261,14 @@
         <button class="az-lg" id="lmBigger" type="button" aria-label="Larger text">A+</button>
       </div>
       <a class="btn" id="lmPdf" href="#" target="_blank" rel="noopener" style="display:none">📄 PDF</a>
+      <button class="btn lm-dual" id="lmDual" type="button" aria-pressed="false" title="Show a second script under each line">⇄ Dual</button>
+      <button class="btn lm-print" id="lmPrint" type="button" title="Print the lyrics">🖨</button>
       <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
       <button class="lm-x" id="lmClose" type="button">✕ Close</button>
     </div>
     <div class="lm-tabs" id="lmTabs"></div>
     <div class="lm-body" id="lmBody"></div>
+    <div class="lm-related" id="lmRelated"></div>
   </div>
 </div>
 
@@ -258,6 +279,7 @@
   Lyrics are shown exactly as typed by the channel. Nothing here is transcribed.
   Data files: <a href="raw.csv">raw.csv</a> (as collected from YouTube) and
   <a id="csvlink" href="processed.csv">processed.csv</a> (cleaned, used by this page).
+  <br>Spot a mistake — a wrong composer, series or date? <a href="https://github.com/balaji4aws/madhwa-daasoham/issues/new?title=Correction&amp;body=Song%20link%20or%20title%3A%0AWhat%20is%20wrong%3A" target="_blank" rel="noopener">Report a correction</a>.
 </footer>
 
 <script>
@@ -331,11 +353,18 @@ function onFilterLink(e){
 // --- Favourites: a personal set saved in this browser (localStorage, no account) ---
 let FAVS=new Set(), favOnly=false;
 const FAV_KEY="daasoham_favs";
+// Recently viewed (songs whose lyrics you opened), newest first.
+let RECENT=[], recentOnly=false; const RECENT_KEY="daasoham_recent", RECENT_MAX=24;
+let dualMode=false, _curD=null;
+function loadRecent(){ try{ const a=JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); if(Array.isArray(a)) RECENT=a.filter(x=>typeof x==="string").slice(0,RECENT_MAX);}catch(e){} }
+function recordRecent(id){ if(!id) return; RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,RECENT_MAX); try{localStorage.setItem(RECENT_KEY,JSON.stringify(RECENT));}catch(e){} updateFavUI(); }
 function loadFavs(){ try{ const a=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");
   if(Array.isArray(a)) FAVS=new Set(a.filter(x=>typeof x==="string")); }catch(e){} }
 function saveFavs(){ try{ localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); }catch(e){} }
 function updateFavUI(){ const c=el("favCount"); if(c) c.textContent=FAVS.size;
-  const p=el("favPick"); if(p) p.classList.toggle("on",favOnly); }
+  const p=el("favPick"); if(p) p.classList.toggle("on",favOnly);
+  const rc=el("recentCount"); if(rc) rc.textContent=RECENT.length;
+  const rp=el("recentPick"); if(rp){ rp.classList.toggle("on",recentOnly); rp.hidden=RECENT.length===0; } }
 function toggleFav(e){
   const card=e.target.closest(".card"); const id=card&&card.dataset.id; if(!id) return;
   if(FAVS.has(id)) FAVS.delete(id); else FAVS.add(id);
@@ -372,7 +401,7 @@ fetch("processed.csv").then(r=>{
     o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
-  loadFavs(); loadLyrScale(); buildFilters(); buildDiscover(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
+  loadFavs(); loadRecent(); loadLyrScale(); buildFilters(); buildDiscover(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
     "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
@@ -401,11 +430,26 @@ function buildFilters(){
   el("lmCopy").addEventListener("click",copyLyrics);
   el("lmSmaller").addEventListener("click",()=>bumpLyr(-0.15));
   el("lmBigger").addEventListener("click",()=>bumpLyr(0.15));
+  el("lmDual").addEventListener("click",()=>{ dualMode=!dualMode; el("lmDual").classList.toggle("on",dualMode);
+    el("lmDual").setAttribute("aria-pressed",dualMode?"true":"false");
+    const a=el("lmTabs").querySelector(".lm-tab.active"); if(a&&_curD) setLyrTab(_curD,a); });
+  el("lmPrint").addEventListener("click",()=>window.print());
   el("playAll").addEventListener("click",playAll);
-  el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); favOnly=false; updateFavUI(); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
+  el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); favOnly=false; recentOnly=false; updateFavUI(); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   el("lyrModal").addEventListener("click",e=>{ if(e.target===el("lyrModal")) closeLyrics(); });
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el("lyrModal").classList.contains("open")) closeLyrics(); });
+  document.addEventListener("keydown",e=>{
+    const open=el("lyrModal").classList.contains("open");
+    if(e.key==="Escape"&&open){ closeLyrics(); return; }
+    const t=document.activeElement&&document.activeElement.tagName;
+    const typing=t==="INPUT"||t==="TEXTAREA"||t==="SELECT";
+    if(!open && e.key==="/" && !typing){ e.preventDefault(); el("q").focus(); return; }
+    if(open && (e.key==="ArrowLeft"||e.key==="ArrowRight")){
+      const tabs=[...el("lmTabs").querySelectorAll(".lm-tab")]; if(!tabs.length) return;
+      const i=tabs.findIndex(x=>x.classList.contains("active"));
+      tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].click(); e.preventDefault();
+    }
+  });
 }
 
 // Deep links: restore filters/search from the URL on load, and keep the URL in
@@ -494,13 +538,19 @@ function buildDiscover(){
   const box=el("discover");
   box.innerHTML='<span class="dlabel">Browse:</span>'+
     '<button class="pick fav-pick" type="button" id="favPick" aria-pressed="false">★ Favourites (<span id="favCount">0</span>)</button>'+
+    '<button class="pick" type="button" id="recentPick" hidden>🕘 Recently viewed (<span id="recentCount">0</span>)</button>'+
     top.map(c=>'<button class="pick" type="button" data-c="'+esc(c)+'">'+esc(c.split(" (")[0])+'</button>').join("")+
     '<button class="pick surprise" type="button" id="surprise">🎲 Surprise me</button>'+
+    '<button class="pick" type="button" id="shuffleChip">🔀 Shuffle play</button>'+
     '<button class="pick" type="button" id="statsChip">📊 Stats</button>';
   el("statsChip").addEventListener("click",()=>{ el("statsPanel").hidden=!el("statsPanel").hidden; });
   el("favPick").addEventListener("click",()=>{
-    favOnly=!favOnly; updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
+    favOnly=!favOnly; if(favOnly) recentOnly=false; updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
   });
+  el("recentPick").addEventListener("click",()=>{
+    recentOnly=!recentOnly; if(recentOnly) favOnly=false; updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
+  });
+  el("shuffleChip").addEventListener("click",shufflePlay);
   box.querySelectorAll(".pick[data-c]").forEach(b=>b.addEventListener("click",()=>{
     el("q").value=""; el("lang").value=""; el("script").value=""; el("type").value="";
     el("composer").value=b.dataset.c; el("composer").dispatchEvent(new Event("change"));
@@ -601,6 +651,7 @@ function render(){
   syncURL();
   let out=DATA.filter(d=>{
     if(favOnly && !FAVS.has(d.video_id)) return false;
+    if(recentOnly && !RECENT.includes(d.video_id)) return false;
     if(lang && d.song_language!==lang) return false;
     if(composer && d.composer!==composer) return false;
     if(type && d.type!==type) return false;
@@ -625,13 +676,14 @@ function render(){
   } else {
     out.sort(tie);
   }
+  if(recentOnly) out.sort((a,b)=>RECENT.indexOf(a.video_id)-RECENT.indexOf(b.video_id));  // newest-viewed first
   el("status").style.display="none";
   el("resultline").textContent=out.length+" of "+DATA.length+" songs";
   playOffset=0;
   const pa=el("playAll");
   if(out.length){ pa.hidden=false; pa.textContent=playLabel(out.length); }
   else { pa.hidden=true; }
-  el("clearBtn").hidden = !(favOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
+  el("clearBtn").hidden = !(favOnly||recentOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
   const cards=el("cards");
   if(!out.length){
     cards.innerHTML = favOnly
@@ -707,6 +759,13 @@ function playAll(){
   playOffset+=50; if(playOffset>=currentOut.length) playOffset=0;
   el("playAll").textContent=playLabel(currentOut.length);
 }
+// Open up to 50 of the current list on YouTube in a random order.
+function shufflePlay(){
+  const pool=(currentOut.length?currentOut:DATA).slice();
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  const ids=pool.slice(0,50).map(d=>d.video_id).filter(Boolean);
+  if(ids.length) window.open("https://www.youtube.com/watch_videos?video_ids="+ids.join(","),"_blank","noopener");
+}
 
 // Full-screen lyrics / sing-along view: large text, a tab per script, copy.
 function openLyrics(e){
@@ -732,6 +791,7 @@ function loadSanscript(){
 function xlitSource(d){ for(const [c,s] of SRC_PRIORITY){ if(d[c]&&d[c].trim()) return [d[c],s]; } return null; }
 
 function showLyrics(d){
+  _curD=d; recordRecent(d.video_id);
   const native=SCRIPT_COLS.filter(([c])=>d[c]);
   el("lmTitle").textContent=d.title;
   const tabs=el("lmTabs"), body=el("lmBody"), copy=el("lmCopy");
@@ -755,6 +815,7 @@ function showLyrics(d){
   }
   const pdf=el("lmPdf");
   if(d.lyrics_pdf_link){ pdf.href=d.lyrics_pdf_link.split(/\s+/)[0]; pdf.style.display=""; } else { pdf.style.display="none"; }
+  buildRelated(d);
   applyLyrScale();
   const m=el("lyrModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{ const hl=el("lmBody").querySelector(".hl"); if(hl) hl.scrollIntoView({block:"center"}); });
@@ -770,7 +831,7 @@ function setLyrTab(d,btn){
   const col=btn.dataset.col, conv=btn.dataset.conv==="1";
   el("lmTabs").querySelectorAll(".lm-tab").forEach(x=>x.classList.toggle("active",x===btn));
   const body=el("lmBody");
-  if(!conv){ renderLyrBody(body, d[col]||""); return; }
+  if(!conv){ emitBody(d, col, d[col]||"", ""); return; }
   const src=xlitSource(d);
   if(!src){ body.textContent="No source lyrics to convert from."; return; }
   const note='<div class="xnote">⚠ Machine transliteration — letters converted automatically from '+SRCNAME[src[1]]+', <b>not human-verified</b>, so expect mistakes'+
@@ -780,8 +841,39 @@ function setLyrTab(d,btn){
     const act=el("lmTabs").querySelector(".lm-tab.active");
     if(!act || act.dataset.col!==col) return;   // user switched tabs while it loaded
     let out=""; try{ out=S.t(src[0], src[1], XLIT[col]); }catch(e){}
-    body.innerHTML=note+(out?'<div class="xtext">'+esc(out)+'</div>':'<div>Could not convert this song.</div>');
+    emitBody(d, col, out, note);
   }).catch(()=>{ body.innerHTML='<div class="xnote">Could not load the converter — you may be offline and it is not cached yet.</div>'; });
+}
+// Render the body for the active tab: one script, or (dual mode) a second
+// script under each line. notePrefix carries the converted-tab warning.
+function emitBody(d, col, text, notePrefix){
+  const body=el("lmBody");
+  if(!dualMode){
+    if(notePrefix){ body.innerHTML=notePrefix+(text?'<div class="xtext">'+esc(text)+'</div>':'<div>Could not convert this song.</div>'); body.scrollTop=0; }
+    else renderLyrBody(body, text);
+    return;
+  }
+  if(!text){ body.innerHTML=(notePrefix||"")+'<div>Nothing to show.</div>'; return; }
+  const primScheme=XLIT[col], secScheme=(primScheme==="iast")?"devanagari":"iast", secName=(secScheme==="iast")?"Roman":"Devanagari";
+  const dnote='<div class="xnote">Dual view — '+secName+' under each line (machine-made, not human-verified).</div>';
+  body.innerHTML=(notePrefix||"")+dnote+'<div class="xbusy">…</div>'; body.scrollTop=0;
+  loadSanscript().then(S=>{
+    let sec=""; try{ sec=S.t(text, primScheme, secScheme); }catch(e){}
+    const a=text.split("\n"), bz=sec.split("\n");
+    const html=a.map((ln,i)=> ln.trim()?'<div class="dpair"><div class="dp1">'+esc(ln)+'</div><div class="dp2">'+esc(bz[i]||"")+'</div></div>':'<div class="dpair"></div>').join("");
+    body.innerHTML=(notePrefix||"")+dnote+html; body.scrollTop=0;
+  });
+}
+// A couple of links to keep browsing: more by the same composer, else same language.
+function buildRelated(d){
+  const box=el("lmRelated"); if(!box) return; box.innerHTML="";
+  let pool=[], label="";
+  if(d.composer){ pool=DATA.filter(x=>x.composer===d.composer&&x.video_id!==d.video_id); label="More by "+esc(d.composer); }
+  if(pool.length<2 && d.song_language && d.song_language!=="Unknown"){ pool=DATA.filter(x=>x.song_language===d.song_language&&x.video_id!==d.video_id); label="More in "+esc(d.song_language); }
+  if(!pool.length) return;
+  pool=pool.filter(hasAnyLyrics).concat(pool.filter(x=>!hasAnyLyrics(x)));
+  box.innerHTML='<b>'+label+':</b> '+pool.slice(0,5).map(x=>'<a data-id="'+esc(x.video_id)+'">'+esc(x.song_name||x.title)+'</a>').join(" · ");
+  box.querySelectorAll("a[data-id]").forEach(a=>a.addEventListener("click",()=>{ const x=DATA.find(y=>y.video_id===a.dataset.id); if(x) showLyrics(x); }));
 }
 function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
 // Copy a shareable link to this one song: <page>?song=<id>. Opening it shows
