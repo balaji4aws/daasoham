@@ -3,9 +3,9 @@
 // gets the freshest page and processed.csv; the cache is only the offline
 // fallback. This avoids serving stale data after a monthly refresh. Bump
 // CACHE to force every client to drop the old cache on next activate.
-const CACHE = "daasoham-v1";
-const SHELL = ["./", "./index.html", "./processed.csv",
-               "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "daasoham-v2";
+const SHELL = ["./", "./index.html", "./data/processed.csv",
+               "./manifest.webmanifest", "./assets/icon-192.png", "./assets/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

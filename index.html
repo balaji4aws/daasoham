@@ -10,7 +10,7 @@
 <meta name="description" content="Search every song on the Daasoham YouTube channel — Kannada Haridasa songs, Sanskrit stotras and chants — with composer, singer, lyrics in multiple scripts, upload dates, views and links.">
 <link rel="canonical" href="https://balaji4aws.github.io/madhwa-daasoham/">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <meta name="theme-color" content="#b8541f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17130f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
@@ -18,13 +18,13 @@
 <meta property="og:title" content="Madhwa Daasoham — Song Catalogue">
 <meta property="og:description" content="A searchable catalogue of every song on the Daasoham YouTube channel — composer, singer, lyrics in multiple scripts, dates and views.">
 <meta property="og:url" content="https://balaji4aws.github.io/madhwa-daasoham/">
-<meta property="og:image" content="https://balaji4aws.github.io/madhwa-daasoham/og-image.png">
+<meta property="og:image" content="https://balaji4aws.github.io/madhwa-daasoham/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Madhwa Daasoham — Song Catalogue">
 <meta name="twitter:description" content="A searchable catalogue of every song on the Daasoham YouTube channel — composer, singer, lyrics, dates and views.">
-<meta name="twitter:image" content="https://balaji4aws.github.io/madhwa-daasoham/og-image.png">
+<meta name="twitter:image" content="https://balaji4aws.github.io/madhwa-daasoham/assets/og-image.png">
 <style>
   :root{
     --bg:#faf7f2; --panel:#ffffff; --ink:#2b2420; --muted:#6b5e54;
@@ -285,8 +285,8 @@
   <a href="https://www.youtube.com/@daasoham" target="_blank" rel="noopener">Daasoham YouTube channel</a>
   (title, composer, singer, lyrics typed in the description, upload date and view count).
   Lyrics are shown exactly as typed by the channel. Nothing here is transcribed.
-  Data files: <a href="raw.csv">raw.csv</a> (as collected from YouTube) and
-  <a id="csvlink" href="processed.csv">processed.csv</a> (cleaned, used by this page).
+  Data files: <a href="data/raw.csv">raw.csv</a> (as collected from YouTube) and
+  <a id="csvlink" href="data/processed.csv">processed.csv</a> (cleaned, used by this page).
   <br>Spot a mistake — a wrong composer, series or date? <a href="https://github.com/balaji4aws/madhwa-daasoham/issues/new?title=Correction&amp;body=Song%20link%20or%20title%3A%0AWhat%20is%20wrong%3A" target="_blank" rel="noopener">Report a correction</a>.
 </footer>
 
@@ -401,7 +401,7 @@ function applyLyrScale(){ el("lmBody").style.fontSize=(LYR_BASE*lyrScale).toFixe
 function bumpLyr(step){ lyrScale=Math.min(2.2,Math.max(0.7,+(lyrScale+step).toFixed(2)));
   try{ localStorage.setItem(LYR_KEY,String(lyrScale)); }catch(e){} applyLyrScale(); }
 
-fetch("processed.csv").then(r=>{
+fetch("data/processed.csv").then(r=>{
   if(!r.ok) throw new Error("HTTP "+r.status); return r.text();
 }).then(text=>{
   const rows=parseCSV(text); const head=rows[0]; const idx={};
@@ -422,7 +422,7 @@ fetch("processed.csv").then(r=>{
   loadFavs(); loadRecent(); loadLyrScale(); buildFilters(); buildDiscover(); buildSeries(); buildSeriesRow(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
   el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
-    "This page reads <code>processed.csv</code> from the same folder, so open it from a web server "+
+    "This page reads <code>data/processed.csv</code>, so open it from a web server "+
     "(for example GitHub Pages), not straight off disk.";
 });
 
@@ -831,7 +831,7 @@ let _scLoad=null;
 function loadSanscript(){
   if(window.Sanscript) return Promise.resolve(window.Sanscript);
   if(_scLoad) return _scLoad;
-  _scLoad=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="sanscript.js"; s.async=true;
+  _scLoad=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="assets/sanscript.js"; s.async=true;
     s.onload=()=>res(window.Sanscript); s.onerror=rej; document.head.appendChild(s); });
   return _scLoad;
 }

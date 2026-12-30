@@ -4,7 +4,7 @@ A simple website to find and enjoy the songs from the [Daasoham](https://www.you
 
 ## [▶ Open the Catalogue](https://balaji4aws.github.io/madhwa-daasoham/)
 
-[![The Madhwa Daasoham catalogue page in action](preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
+[![The Madhwa Daasoham catalogue page in action](assets/preview.gif)](https://balaji4aws.github.io/madhwa-daasoham/)
 
 ## What did I build?
 
@@ -37,7 +37,7 @@ What the catalogue lets you do:
 - **Share one song** — tap "Share" on any song to copy a link that opens straight to that song's lyrics; perfect for sending in WhatsApp.
 - **Share or bookmark any view** — your search and filters are saved in the page's web link.
 
-The full feature list is in [`DESIGN.md`](DESIGN.md).
+The full feature list is in [`DESIGN.md`](docs/DESIGN.md).
 
 What it covers:
 
@@ -48,16 +48,16 @@ What it covers:
 
 ## Repo Structure
 
-What is inside this project:
+What is inside this project, grouped into folders:
 
-| File | What it is |
+| Folder / file | What it is |
 |---|---|
 | `index.html` | The catalogue web page you see above. |
-| `processed.csv` | The clean, tidied list of songs that the web page shows; download it and open in Excel or Google Sheets. |
-| `raw.csv` | The raw list exactly as collected from YouTube, kept as-is before tidying. |
-| `DESIGN.md` | A short, plain note on how the catalogue was put together. |
 | `README.md` | This page. |
-| `preview.gif` | The short preview shown at the top. |
+| `data/processed.csv` | The clean, tidied list of songs that the web page shows; download it and open in Excel or Google Sheets. |
+| `data/raw.csv` | The raw list exactly as collected from YouTube, kept as-is before tidying. |
+| `docs/DESIGN.md` | A short, plain note on how the catalogue was put together. |
+| `assets/` | The pictures and extras the page uses — the preview, icons and the share image. |
 
 ## Caution Notes
 
