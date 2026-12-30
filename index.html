@@ -44,6 +44,8 @@
   .searchbox{position:relative;flex:1 1 260px;min-width:200px;display:flex;}
   .searchbox input[type=search]{width:100%;}
   .controls select{flex:0 1 auto;min-width:0;max-width:100%;}
+  .row.filters{margin-top:8px;}
+  .row.filters select{flex:1 1 150px;}
   .suggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;background:var(--panel);
     border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:320px;overflow:auto;
     list-style:none;margin:0;padding:4px;display:none;}
@@ -145,6 +147,8 @@
         <input type="search" id="q" placeholder="Search a song, composer, singer or a lyric line…" autocomplete="off" aria-autocomplete="list">
         <ul class="suggest" id="suggest" role="listbox"></ul>
       </div>
+    </div>
+    <div class="row filters">
       <select id="lang"><option value="">All languages</option></select>
       <select id="composer"><option value="">All composers</option></select>
       <select id="script">
