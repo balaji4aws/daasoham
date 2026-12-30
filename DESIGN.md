@@ -40,7 +40,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 **Discover**
 - A "Song of the day" — the same pick for everyone each day, changing at midnight.
 - Quick-pick chips for the top composers, a "Surprise me" random song, and a "Stats" panel with the collection broken down by language and by year.
-- "Recently viewed" picks up the songs whose lyrics you last opened; "Shuffle play" opens a random YouTube queue of the current list.
+- "Recently viewed" picks up the songs whose lyrics you last opened.
 - "Watch a series in order" groups the multi-part recordings (Sumadhwa Vijaya, Harikathamruta Sara, Srinivasa Kalyana, Dwadasha Stotra, Jitante Stotra), oldest-first, with a "Play all in order" button.
 
 **Reading**

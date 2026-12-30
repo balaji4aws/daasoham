@@ -562,7 +562,6 @@ function buildDiscover(){
     '<button class="pick" type="button" id="recentPick" hidden>🕘 Recently viewed (<span id="recentCount">0</span>)</button>'+
     top.map(c=>'<button class="pick" type="button" data-c="'+esc(c)+'">'+esc(c.split(" (")[0])+'</button>').join("")+
     '<button class="pick surprise" type="button" id="surprise">🎲 Surprise me</button>'+
-    '<button class="pick" type="button" id="shuffleChip">🔀 Shuffle play</button>'+
     '<button class="pick" type="button" id="statsChip">📊 Stats</button>';
   el("statsChip").addEventListener("click",()=>{ el("statsPanel").hidden=!el("statsPanel").hidden; });
   el("favPick").addEventListener("click",()=>{
@@ -571,7 +570,6 @@ function buildDiscover(){
   el("recentPick").addEventListener("click",()=>{
     recentOnly=!recentOnly; if(recentOnly){ favOnly=false; seriesOnly=""; } updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
   });
-  el("shuffleChip").addEventListener("click",shufflePlay);
   box.querySelectorAll(".pick[data-c]").forEach(b=>b.addEventListener("click",()=>{
     el("q").value=""; el("lang").value=""; el("script").value=""; el("type").value="";
     favOnly=false; recentOnly=false; seriesOnly=""; updateFavUI();
@@ -808,13 +806,6 @@ function playAll(){
   window.open("https://www.youtube.com/watch_videos?video_ids="+ids.join(","),"_blank","noopener");
   playOffset+=50; if(playOffset>=currentOut.length) playOffset=0;
   el("playAll").textContent=playLabel(currentOut.length);
-}
-// Open up to 50 of the current list on YouTube in a random order.
-function shufflePlay(){
-  const pool=(currentOut.length?currentOut:DATA).slice();
-  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
-  const ids=pool.slice(0,50).map(d=>d.video_id).filter(Boolean);
-  if(ids.length) window.open("https://www.youtube.com/watch_videos?video_ids="+ids.join(","),"_blank","noopener");
 }
 
 // Full-screen lyrics / sing-along view: large text, a tab per script, copy.
