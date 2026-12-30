@@ -69,7 +69,7 @@
   .chips{display:flex;flex-wrap:wrap;gap:5px;}
   .chip{background:var(--chip);color:var(--chip-ink);font-size:.72rem;padding:2px 8px;border-radius:999px;}
   .chip.lang{background:#e5efe3;color:#2f5a2f;}
-  .guess{font-size:.72rem;color:var(--muted);font-style:italic;}
+
   .spacer{flex:1;}
   .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   .btn{font:inherit;font-size:.82rem;padding:6px 10px;border:1px solid var(--line);border-radius:8px;
@@ -422,11 +422,9 @@ function renderMore(){
 
 function cardHTML(d){
   const scripts=SCRIPT_COLS.filter(([c])=>d[c]);
-  const langChip=d.song_language&&d.song_language!=="Unknown"?'<span class="chip lang">'+esc(d.song_language)+'</span>':'';
+  const langTitle=d.song_language_basis?' title="'+esc(d.song_language_basis)+'"':'';
+  const langChip=d.song_language&&d.song_language!=="Unknown"?'<span class="chip lang"'+langTitle+'>'+esc(d.song_language)+'</span>':'';
   const scriptChips=scripts.map(([,label])=>'<span class="chip">'+esc(label.split(" ").pop())+'</span>').join("");
-  const stated=/^channel says/i.test(d.song_language_basis||"");
-  const guessNote=(d.song_language && d.song_language!=="Unknown" && !stated)
-    ? '<div class="guess" title="'+esc(d.song_language_basis||"")+'">sung language is our best guess</div>' : '';
   const metaBits=[];
   if(d.composer) metaBits.push("<b>"+esc(d.composer)+"</b>");
   if(d.upload_date) metaBits.push(esc(d.upload_date));
@@ -443,7 +441,6 @@ function cardHTML(d){
       '<h3><a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.title)+'</a></h3>'+
       '<div class="meta">'+metaBits.join(" · ")+'</div>'+
       '<div class="chips">'+langChip+scriptChips+'</div>'+
-      guessNote+
       '<div class="spacer"></div>'+
       '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+'</div>'+
       lyricsBox+
