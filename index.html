@@ -107,7 +107,7 @@
   <div class="controls">
     <div class="row">
       <div class="searchbox">
-        <input type="search" id="q" placeholder="Search a song, composer or singer…" autocomplete="off" aria-autocomplete="list">
+        <input type="search" id="q" placeholder="Search a song, composer, singer or a lyric line…" autocomplete="off" aria-autocomplete="list">
         <ul class="suggest" id="suggest" role="listbox"></ul>
       </div>
       <select id="lang"><option value="">All languages</option></select>
@@ -197,6 +197,8 @@ fetch("daasoham_videos.csv").then(r=>{
   DATA = rows.slice(1).filter(r=>r.length>1 && r[idx.video_id]).map(r=>{
     const o={}; for(const k in idx) o[k]=r[idx[k]]!==undefined?r[idx[k]]:"";
     o._views=parseInt(o.views||"0",10)||0;
+    o._hay=fold([o.title,o.song_name,o.composer,o.composer_credit_text,o.singer,
+      o.lyrics_kannada,o.lyrics_telugu,o.lyrics_tamil,o.lyrics_devanagari,o.lyrics_malayalam,o.lyrics_english].join(" "));
     return o;
   }).filter(o=>o.on_channel!=="no");
   buildFilters(); applyURL(); render();
@@ -245,7 +247,11 @@ function hasAnyLyrics(d){ return SCRIPT_COLS.some(([c])=>d[c]); }
 // Smart search: drop filler words, then require every remaining word to appear.
 const STOP=new Set(("show me my the a an of for and or to see all this that please "+
   "find list give want search songs song video videos by with in on is are who which what sung composed").split(/\s+/));
-function tokens(s){ return (s||"").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean); }
+// Fold Latin transliteration diacritics (ā->a, ṛ->r, ...) so "raghavendra"
+// matches "Rāghavendra". Indic scripts are left untouched (not in the map).
+const FOLD={"ā":"a","á":"a","à":"a","â":"a","ä":"a","ē":"e","é":"e","è":"e","ī":"i","í":"i","ì":"i","î":"i","ï":"i","ō":"o","ó":"o","ò":"o","ô":"o","ū":"u","ú":"u","ù":"u","û":"u","ü":"u","ṛ":"r","ṝ":"r","ṟ":"r","ṙ":"r","ḷ":"l","ḹ":"l","ḻ":"l","ṅ":"n","ñ":"n","ṇ":"n","ṉ":"n","ń":"n","ṭ":"t","ṯ":"t","ṫ":"t","ḍ":"d","ḏ":"d","ś":"s","ṣ":"s","š":"s","ṡ":"s","ṃ":"m","ṁ":"m","ḥ":"h","ç":"c","ğ":"g"};
+function fold(s){ return (s||"").toLowerCase().replace(/[āáàâäēéèīíìîïōóòôūúùûüṛṝṟṙḷḹḻṅñṇṉńṭṯṫḍḏśṣšṡṃṁḥçğ]/g,c=>FOLD[c]||c); }
+function tokens(s){ return fold(s).replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean); }
 function queryTokens(s){ const all=tokens(s); const kept=all.filter(w=>!STOP.has(w)); return kept.length?kept:all; }
 
 // Type-ahead suggestions: composers, singers and song names.
@@ -267,7 +273,7 @@ function showSuggest(){
   if(!raw || !toks.length){ box.classList.remove("open"); box.innerHTML=""; return; }
   const scored=[];
   for(const s of SUGG){
-    const hay=s.label.toLowerCase();
+    const hay=fold(s.label);
     if(toks.every(t=>hay.includes(t))){
       let score=(s.kind==="composer"?0:s.kind==="singer"?1:2);
       if(hay.startsWith(toks[0])) score-=0.5;
@@ -306,8 +312,7 @@ function render(){
     if(script==="__any" && !hasAnyLyrics(d)) return false;
     else if(script && script!=="__any" && !d[script]) return false;
     if(qToks.length){
-      const hay=(d.title+" "+d.song_name+" "+d.composer+" "+d.composer_credit_text+" "+d.singer).toLowerCase();
-      if(!qToks.every(t=>hay.includes(t))) return false;
+      if(!qToks.every(t=>d._hay.includes(t))) return false;
     }
     return true;
   });

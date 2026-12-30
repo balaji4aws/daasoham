@@ -19,7 +19,7 @@ I wanted to be able to type a name like "Purandara" and instantly see all his so
 ## How to use it?
 
 1. [Open the catalogue](https://balaji4aws.github.io/madhwa-daasoham/).
-2. Type a song, composer or singer in the search box, or use the drop-downs to narrow the list.
+2. Type a song, composer, singer — or even a line of the lyrics — in the search box, or use the drop-downs to narrow the list.
 3. Click a song to watch it on YouTube, or tap **Lyrics** to read the words right there.
 
 Nothing to install and no sign-in. It works on a phone or a computer.
@@ -28,7 +28,7 @@ Nothing to install and no sign-in. It works on a phone or a computer.
 
 What the catalogue lets you do:
 
-- **Search** by song name, composer or singer.
+- **Search** by song name, composer, singer, or a line of the lyrics (in any script).
 - **Filter** by language, by composer, or by whether the words are written out — and in which script.
 - **Sort** by most-viewed, newest or song name.
 - **Read the lyrics** on the page itself, in Kannada, Devanagari, Telugu, Tamil or English letters.

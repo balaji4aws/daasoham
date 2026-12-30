@@ -27,7 +27,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 
 - It is **one self-contained file** — no separate programs or libraries, and nothing to install.
 - When it opens, it reads the CSV and shows every song as a card with its thumbnail, details and lyrics.
-- You can **search** by song, composer or singer, **narrow** the list with filters, and **sort** it.
+- You can **search** by song, composer, singer or a line of the lyrics, **narrow** the list with filters, and **sort** it.
 - The search ignores filler words (so "show me the songs of Purandara Dasa" works) and **suggests** composers, singers and songs as you type.
 - Clicking a song opens it on **YouTube**.
 - The page is published online so anyone can open it in a browser; it always reads the latest version of the table.
