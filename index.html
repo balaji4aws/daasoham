@@ -75,6 +75,9 @@
   .suggest .kind{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
   .resultrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 2px 0;}
   .resultline{font-size:.85rem;color:var(--muted);}
+  .hlchip{font:inherit;font-size:.76rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;
+    background:var(--chip);color:var(--chip-ink);cursor:pointer;}
+  .hlchip:hover{background:var(--hover);}
   .btn.playall{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500;font-size:.82rem;padding:6px 12px;}
   .btn.playall:hover{background:var(--hover);color:var(--ink);}
   .clearbtn{font-size:.82rem;padding:6px 12px;}
@@ -112,7 +115,9 @@
   html[data-theme="dark"] .chip.lang{background:#26371f;color:#9fd08d;}
 
   .spacer{flex:1;}
-  .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .card .actions .btn,.card .actions .fav{padding:5px 9px;font-size:.8rem;}
+  .card .actions a.watch{font-size:.8rem;}
   .btn{font:inherit;font-size:.82rem;padding:6px 10px;border:1px solid var(--line);border-radius:8px;
     background:var(--panel);color:var(--accent);cursor:pointer;}
   .btn:hover{background:var(--hover);}
@@ -286,6 +291,7 @@
     </div>
     <div class="resultrow">
       <span class="resultline" id="resultline"></span>
+      <button class="hlchip" id="hlChip" type="button" title="Showing only songs whose lyrics are written out — tap to show all songs" hidden>Has lyrics ✕</button>
       <button class="btn playall" id="playAll" type="button" hidden>▶ Play all on YouTube</button>
       <button class="btn clearbtn" id="clearBtn" type="button" hidden>✕ Clear filters</button>
     </div>
@@ -498,6 +504,7 @@ function buildFilters(){
     const a=el("lmTabs").querySelector(".lm-tab.active"); if(a&&_curD) setLyrTab(_curD,a); });
   el("lmPrint").addEventListener("click",()=>window.print());
   el("playAll").addEventListener("click",playAll);
+  el("hlChip").addEventListener("click",()=>{ el("script").value=""; render(); window.scrollTo({top:0,behavior:"smooth"}); });
   el("clearBtn").addEventListener("click",()=>{ ["q","lang","composer","script","type"].forEach(id=>el(id).value=""); favOnly=false; recentOnly=false; seriesOnly=""; updateFavUI(); el("suggest").classList.remove("open"); render(); window.scrollTo({top:0,behavior:"smooth"}); });
   el("lyrModal").addEventListener("click",e=>{ if(e.target===el("lyrModal")) closeLyrics(); });
   new IntersectionObserver(es=>{ if(es[0].isIntersecting) renderMore(); },{rootMargin:"800px"}).observe(el("sentinel"));
@@ -782,6 +789,7 @@ function render(){
   if(out.length){ pa.hidden=false; pa.textContent=playLabel(out.length); }
   else { pa.hidden=true; }
   el("clearBtn").hidden = !(favOnly||recentOnly||seriesOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
+  el("hlChip").hidden = script!=="__any";
   const cards=el("cards");
   if(!out.length){
     cards.innerHTML = favOnly
