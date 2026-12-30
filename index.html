@@ -197,8 +197,12 @@ fetch("daasoham_videos.csv").then(r=>{
   DATA = rows.slice(1).filter(r=>r.length>1 && r[idx.video_id]).map(r=>{
     const o={}; for(const k in idx) o[k]=r[idx[k]]!==undefined?r[idx[k]]:"";
     o._views=parseInt(o.views||"0",10)||0;
-    o._hay=fold([o.title,o.song_name,o.composer,o.composer_credit_text,o.singer,
-      o.lyrics_kannada,o.lyrics_telugu,o.lyrics_tamil,o.lyrics_devanagari,o.lyrics_malayalam,o.lyrics_english].join(" "));
+    o._title=fold((o.title||"")+" "+(o.song_name||""));
+    o._comp=fold((o.composer||"")+" "+(o.composer_credit_text||""));
+    o._sing=fold(o.singer||"");
+    o._lyr=fold([o.lyrics_kannada,o.lyrics_telugu,o.lyrics_tamil,o.lyrics_devanagari,o.lyrics_malayalam,o.lyrics_english].join(" "));
+    o._hay=o._title+" "+o._comp+" "+o._sing+" "+o._lyr;
+    o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
   buildFilters(); applyURL(); render();
@@ -253,6 +257,49 @@ const FOLD={"ā":"a","á":"a","à":"a","â":"a","ä":"a","ē":"e","é":"e","è":
 function fold(s){ return (s||"").toLowerCase().replace(/[āáàâäēéèīíìîïōóòôūúùûüṛṝṟṙḷḹḻṅñṇṉńṭṯṫḍḏśṣšṡṃṁḥçğ]/g,c=>FOLD[c]||c); }
 function tokens(s){ return fold(s).replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean); }
 function queryTokens(s){ const all=tokens(s); const kept=all.filter(w=>!STOP.has(w)); return kept.length?kept:all; }
+
+// Bounded Levenshtein: true if a and b are within k edits (early-exits).
+function within(a,b,k){
+  if(a===b) return true;
+  const m=a.length,n=b.length;
+  if(Math.abs(m-n)>k) return false;
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){
+    const cur=[i]; let best=i;
+    for(let j=1;j<=n;j++){
+      const cost=a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+      if(cur[j]<best) best=cur[j];
+    }
+    if(best>k) return false;
+    prev=cur;
+  }
+  return prev[n]<=k;
+}
+// A row matches if every query word is an exact substring, or (for name/title
+// words only) a near-miss within 1-2 edits so typos like "purandra" still hit.
+function matchRow(d,qToks){
+  return qToks.every(t=>{
+    if(d._hay.includes(t)) return true;
+    if(t.length>=4){ const k=t.length>=7?2:1; return d._words.some(w=>within(t,w,k)); }
+    return false;
+  });
+}
+// Relevance: title hit beats composer beats singer beats lyrics-only; prefix and
+// whole-phrase-in-title get a boost. Used to order results when there's a query.
+function relevance(d,qToks){
+  let s=0;
+  for(const t of qToks){
+    if(d._title.includes(t)) s+=6;
+    else if(d._comp.includes(t)) s+=4;
+    else if(d._sing.includes(t)) s+=3;
+    else if(d._lyr.includes(t)) s+=1;
+    else s+=0.5;                       // fuzzy-only match
+  }
+  if(d._title.startsWith(qToks[0])) s+=3;
+  if(qToks.length>1 && d._title.includes(qToks.join(" "))) s+=4;
+  return s;
+}
 
 // Type-ahead suggestions: composers, singers and song names.
 function buildSuggestIndex(){
@@ -311,17 +358,21 @@ function render(){
     if(type && d.type!==type) return false;
     if(script==="__any" && !hasAnyLyrics(d)) return false;
     else if(script && script!=="__any" && !d[script]) return false;
-    if(qToks.length){
-      if(!qToks.every(t=>d._hay.includes(t))) return false;
-    }
+    if(qToks.length && !matchRow(d,qToks)) return false;
     return true;
   });
-  out.sort((a,b)=>{
+  const tie=(a,b)=>{
     if(sort==="views") return b._views-a._views;
     if(sort==="newest") return (b.upload_date||"").localeCompare(a.upload_date||"");
     if(sort==="oldest") return (a.upload_date||"").localeCompare(b.upload_date||"");
     return (a.song_name||a.title).localeCompare(b.song_name||b.title);
-  });
+  };
+  if(qToks.length){                                  // relevance first, chosen sort breaks ties
+    const rel=new Map(out.map(d=>[d,relevance(d,qToks)]));
+    out.sort((a,b)=> rel.get(b)-rel.get(a) || tie(a,b));
+  } else {
+    out.sort(tie);
+  }
   el("status").style.display="none";
   el("resultline").textContent=out.length+" of "+DATA.length+" songs";
   const cards=el("cards");
