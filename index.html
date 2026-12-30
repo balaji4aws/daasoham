@@ -72,9 +72,9 @@
   .suggest .kind{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
   .resultrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 2px 0;}
   .resultline{font-size:.85rem;color:var(--muted);}
-  .playall{font-size:.82rem;padding:6px 12px;}
-  .btn.clearbtn{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500;font-size:.82rem;padding:6px 12px;}
-  .btn.clearbtn:hover{background:var(--hover);color:var(--ink);}
+  .btn.playall{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500;font-size:.82rem;padding:6px 12px;}
+  .btn.playall:hover{background:var(--hover);color:var(--ink);}
+  .clearbtn{font-size:.82rem;padding:6px 12px;}
   .discover{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 2px 2px;}
   .discover .dlabel{font-size:.72rem;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.05em;margin-right:4px;}
   .pick{font:inherit;font-size:.8rem;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:var(--chip-ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);}
@@ -841,8 +841,8 @@ let playOffset=0;
 function playLabel(n){
   if(seriesOnly) return n<=50 ? "▶ Play all "+n+" in order" : "▶ Play "+(playOffset+1)+"–"+Math.min(playOffset+50,n)+" of "+n+" in order";
   if(n<=50) return favOnly ? "▶ Play my favourites ("+n+")" : "▶ Play all "+n+" on YouTube";
-  const a=playOffset+1, b=Math.min(playOffset+50,n);
-  return favOnly ? "▶ Play favourites "+a+"–"+b+" of "+n : "▶ Play "+a+"–"+b+" of "+n+" on YouTube";
+  const a=playOffset+1, b=Math.min(playOffset+50,n), cnt=b-a+1, word=playOffset===0?"first":"next";
+  return favOnly ? "▶ Play "+word+" "+cnt+" favourites" : "▶ Play "+word+" "+cnt+" on YouTube";
 }
 function playAll(){
   const ids=currentOut.slice(playOffset, playOffset+50).map(d=>d.video_id).filter(Boolean);
