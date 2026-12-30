@@ -36,10 +36,10 @@ What the catalogue lets you do:
 
 What it covers:
 
-- **485 songs** in all, going back to 2019, watched **144 million** times.
-- Mostly **Kannada** songs, with many **Sanskrit** prayers.
-- Over 300 songs name who wrote them — Purandara Dasa, Vijaya Dasa, Vadiraja, Jagannatha Dasa and more.
-- About **210 songs** have their full words written out, often in several scripts at once.
+- **Every song on the channel**, going back to 2019 — the live count and view totals are shown at the top of the catalogue.
+- Mostly **Kannada** songs, with many **Sanskrit** prayers, and a few in Telugu and Hindi.
+- Most songs name who wrote them — Purandara Dasa, Vijaya Dasa, Vadiraja, Jagannatha Dasa and others.
+- Many songs include their **full lyrics**, often typed in several scripts at once.
 
 ## Repo Structure
 
@@ -58,5 +58,5 @@ What is inside this project:
 - Everything here comes from what the channel posted publicly. Nothing was written down by ear.
 - The lyrics appear exactly as the channel typed them.
 - Some songs show their words only on the video or in its subtitles, so those are not in the list.
-- The song count and view numbers are from when this was last updated (December 2026); today's may be a little higher.
+- View counts are a snapshot from the most recent refresh, so the live numbers on YouTube may be a little higher.
 - This is **unofficial**. All the songs belong to the Daasoham channel — this is simply a catalogue of its public information, made by a listener who enjoys it.
