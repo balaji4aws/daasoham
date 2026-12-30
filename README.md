@@ -28,11 +28,13 @@ Nothing to install and no sign-in. It works on a phone or a computer.
 
 What the catalogue lets you do:
 
-- **Search** by song name, composer, singer, or a line of the lyrics (in any script).
-- **Filter** by language, by composer, or by whether the words are written out — and in which script.
-- **Sort** by most-viewed, newest or song name.
-- **Read the lyrics** on the page itself, in Kannada, Devanagari, Telugu, Tamil or English letters.
+- **Smart search** — by song name, composer, singer, or a line of the lyrics (any script); it forgives accents and small typos, suggests names as you type, and shows the best matches first.
+- **Filter** by language, composer, lyrics script, or video vs Short, and **sort** by most-viewed, newest or title.
+- **Read the lyrics** on the page, in Kannada, Devanagari, Telugu, Tamil or English letters.
 - **One tap** opens the song on YouTube.
+- **Share or bookmark any view** — your search and filters are saved in the page's web link.
+
+The full feature list is in [`DESIGN.md`](DESIGN.md).
 
 What it covers:
 

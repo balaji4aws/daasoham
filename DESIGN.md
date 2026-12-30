@@ -21,16 +21,32 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 4. **Double-check.** We spot-check the results against the original descriptions, and the language step was tested on songs whose language was already known.
 5. **Save.** The table is saved as one CSV file. The full original description stays in every row, so any value can be checked.
 
-## The web page
+## The web page — features
 
-`index.html` is the page you browse. A few things about it:
+`index.html` is the page you browse: **one self-contained file**, no libraries and nothing to install. It reads the CSV when it opens and shows every song as a card. Its full feature set:
 
-- It is **one self-contained file** — no separate programs or libraries, and nothing to install.
-- When it opens, it reads the CSV and shows every song as a card with its thumbnail, details and lyrics.
-- You can **search** by song, composer, singer or a line of the lyrics, **narrow** the list with filters, and **sort** it.
-- The search ignores filler words (so "show me the songs of Purandara Dasa" works) and **suggests** composers, singers and songs as you type.
-- Clicking a song opens it on **YouTube**.
-- The page is published online so anyone can open it in a browser; it always reads the latest version of the table.
+**Search**
+- Searches across song name, composer, singer **and the full lyrics text**, in any script — so you can find a song from a line of its lyrics, not just its title.
+- Ignores filler words, so "show me the songs of Purandara Dasa" works.
+- Forgives accents and small typos — "raghavendra" finds "Rāghavendra", "purandra" finds "Purandara".
+- Ranks the best matches first (a title match beats a passing mention in the lyrics), then by the chosen sort order.
+- Suggests composers, singers and songs as you type, usable by mouse or arrow keys.
+
+**Filter and sort**
+- Filter by sung language, composer, lyrics script, or video vs Short.
+- Sort by most-viewed, newest, oldest or title. Search and filters combine.
+
+**What each song shows**
+- Thumbnail, length, composer, upload date and view count.
+- The lyrics on the page, with a tab per script (Kannada, Devanagari, Telugu, Tamil, Malayalam, Roman), shown exactly as the channel typed them.
+- A lyrics-PDF link when the channel gave one, or a note when the lyrics are only in the video's subtitles.
+- A "best guess" note when the sung language was inferred rather than stated by the channel.
+- One tap opens the song on YouTube.
+
+**Sharing and embedding**
+- Every search and filter is kept in the web address, so any view can be bookmarked or shared, and the page can be embedded in another site already showing a chosen view.
+- A link preview (title, description and image) appears when the link is shared in chat or social apps.
+- Works on phones and computers, and always reads the latest version of the table.
 
 ## Keeping it up to date
 
