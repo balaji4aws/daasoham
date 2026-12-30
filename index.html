@@ -254,7 +254,7 @@
 </main>
 
 <div class="lyrics-modal" id="lyrModal" aria-hidden="true">
-  <div class="lm-box">
+  <div class="lm-box" id="lmBox" role="dialog" aria-modal="true" aria-labelledby="lmTitle" tabindex="-1">
     <div class="lm-bar">
       <span class="lm-title" id="lmTitle"></span>
       <div class="lm-size" title="Text size">
@@ -267,8 +267,8 @@
       <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
       <button class="lm-x" id="lmClose" type="button">✕ Close</button>
     </div>
-    <div class="lm-tabs" id="lmTabs"></div>
-    <div class="lm-body" id="lmBody"></div>
+    <div class="lm-tabs" id="lmTabs" role="tablist" aria-label="Lyrics script"></div>
+    <div class="lm-body" id="lmBody" role="tabpanel" tabindex="0" aria-label="Lyrics"></div>
     <div class="lm-related" id="lmRelated"></div>
   </div>
 </div>
@@ -356,7 +356,7 @@ let FAVS=new Set(), favOnly=false;
 const FAV_KEY="daasoham_favs";
 // Recently viewed (songs whose lyrics you opened), newest first.
 let RECENT=[], recentOnly=false; const RECENT_KEY="daasoham_recent", RECENT_MAX=24;
-let dualMode=false, _curD=null;
+let dualMode=false, _curD=null, _lastFocus=null;
 // Multi-part series that are meant to be watched in order (oldest-first).
 let seriesOnly="", SERIES={}, SERIES_OF={};
 const SERIES_DEFS=[
@@ -455,10 +455,19 @@ function buildFilters(){
     const t=document.activeElement&&document.activeElement.tagName;
     const typing=t==="INPUT"||t==="TEXTAREA"||t==="SELECT";
     if(!open && e.key==="/" && !typing){ e.preventDefault(); el("q").focus(); return; }
-    if(open && (e.key==="ArrowLeft"||e.key==="ArrowRight")){
+    if(!open) return;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
       const tabs=[...el("lmTabs").querySelectorAll(".lm-tab")]; if(!tabs.length) return;
       const i=tabs.findIndex(x=>x.classList.contains("active"));
-      tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].click(); e.preventDefault();
+      const nx=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length]; nx.click(); nx.focus(); e.preventDefault(); return;
+    }
+    if(e.key==="Tab"){   // keep focus inside the dialog
+      const f=[...el("lyrModal").querySelectorAll('button, a[href], select, [tabindex="0"]')].filter(x=>x.offsetParent!==null && !x.disabled);
+      if(!f.length) return;
+      const first=f[0], last=f[f.length-1];
+      if(!el("lyrModal").contains(document.activeElement)){ first.focus(); e.preventDefault(); }
+      else if(e.shiftKey && document.activeElement===first){ last.focus(); e.preventDefault(); }
+      else if(!e.shiftKey && document.activeElement===last){ first.focus(); e.preventDefault(); }
     }
   });
 }
@@ -831,6 +840,7 @@ function loadSanscript(){
 function xlitSource(d){ for(const [c,s] of SRC_PRIORITY){ if(d[c]&&d[c].trim()) return [d[c],s]; } return null; }
 
 function showLyrics(d){
+  if(!el("lyrModal").classList.contains("open")) _lastFocus=document.activeElement;  // restore on close
   _curD=d; recordRecent(d.video_id);
   const native=SCRIPT_COLS.filter(([c])=>d[c]);
   el("lmTitle").textContent=d.title;
@@ -840,7 +850,7 @@ function showLyrics(d){
     // native (typed) tabs first, then an "auto" tab for each target script not typed
     const defs=[...native, ...SCRIPT_COLS.filter(([c])=>!d[c]&&TARGET_COLS.has(c))];
     tabs.innerHTML=defs.map(([c,label])=>{ const conv=!d[c];
-      return '<button class="lm-tab'+(conv?" conv":"")+'" type="button" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">auto</span>':'')+'</button>'; }).join("");
+      return '<button class="lm-tab'+(conv?" conv":"")+'" type="button" role="tab" aria-selected="false" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">auto</span>':'')+'</button>'; }).join("");
     tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
     const qToks=queryTokens(el("q").value);
     let initial=tabs.querySelector('.lm-tab[data-conv="0"]')||tabs.querySelector(".lm-tab");
@@ -858,7 +868,7 @@ function showLyrics(d){
   buildRelated(d);
   applyLyrScale();
   const m=el("lyrModal"); m.classList.add("open"); m.setAttribute("aria-hidden","false");
-  requestAnimationFrame(()=>{ const hl=el("lmBody").querySelector(".hl"); if(hl) hl.scrollIntoView({block:"center"}); });
+  requestAnimationFrame(()=>{ el("lmBox").focus(); const hl=el("lmBody").querySelector(".hl"); if(hl) hl.scrollIntoView({block:"center"}); });
 }
 function renderLyrBody(body,text){
   const qToks=queryTokens(el("q").value);
@@ -869,7 +879,7 @@ function renderLyrBody(body,text){
 }
 function setLyrTab(d,btn){
   const col=btn.dataset.col, conv=btn.dataset.conv==="1";
-  el("lmTabs").querySelectorAll(".lm-tab").forEach(x=>x.classList.toggle("active",x===btn));
+  el("lmTabs").querySelectorAll(".lm-tab").forEach(x=>{ x.classList.toggle("active",x===btn); x.setAttribute("aria-selected",x===btn?"true":"false"); });
   const body=el("lmBody");
   if(!conv){ emitBody(d, col, d[col]||"", ""); return; }
   const src=xlitSource(d);
@@ -915,7 +925,8 @@ function buildRelated(d){
   box.innerHTML='<b>'+label+':</b> '+pool.slice(0,5).map(x=>'<a data-id="'+esc(x.video_id)+'">'+esc(x.song_name||x.title)+'</a>').join(" · ");
   box.querySelectorAll("a[data-id]").forEach(a=>a.addEventListener("click",()=>{ const x=DATA.find(y=>y.video_id===a.dataset.id); if(x) showLyrics(x); }));
 }
-function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
+function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true");
+  if(_lastFocus && document.contains(_lastFocus)){ try{ _lastFocus.focus(); }catch(e){} } _lastFocus=null; }
 // Copy a shareable link to this one song: <page>?song=<id>. Opening it shows
 // the song's lyrics. Great for sending a single song in chat.
 function shareSong(e){
