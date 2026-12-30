@@ -36,6 +36,7 @@ The [Daasoham](https://www.youtube.com/@daasoham) YouTube channel has hundreds o
 **Filter and sort**
 - Filter by sung language, composer, lyrics script, whether a song has a lyrics PDF, or video vs Short.
 - Sort by most-viewed, most-liked, newest, oldest, longest, shortest or title. Search and filters combine.
+- The page opens showing the songs that have lyrics, most-viewed first; set the lyrics filter to "Any lyrics" to list every song.
 
 **Discover**
 - A "Song of the day" — the same pick for everyone each day, changing at midnight.
