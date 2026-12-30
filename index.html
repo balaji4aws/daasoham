@@ -961,7 +961,7 @@ function buildRelated(d){
   if(pool.length<2 && d.song_language && d.song_language!=="Unknown"){ pool=DATA.filter(x=>x.song_language===d.song_language&&x.video_id!==d.video_id); label="More in "+esc(d.song_language); }
   if(!pool.length) return;
   pool=pool.filter(hasAnyLyrics).concat(pool.filter(x=>!hasAnyLyrics(x)));
-  box.innerHTML='<b>'+label+':</b> '+pool.slice(0,5).map(x=>'<a data-id="'+esc(x.video_id)+'">'+esc(x.song_name||x.title)+'</a>').join(" · ");
+  box.innerHTML='<b>'+label+':</b> '+pool.slice(0,5).map(x=>'<a data-id="'+esc(x.video_id)+'">'+esc((x.title||x.song_name||"").split("|")[0].trim())+'</a>').join(" · ");
   box.querySelectorAll("a[data-id]").forEach(a=>a.addEventListener("click",()=>{ const x=DATA.find(y=>y.video_id===a.dataset.id); if(x) showLyrics(x); }));
 }
 function closeLyrics(){ const m=el("lyrModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true");
