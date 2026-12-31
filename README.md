@@ -38,6 +38,10 @@ What the catalogue lets you do:
 - **Save your favourites** — tap the ★ on any song to keep it in your own set, then open "Favourites" to see just those and play them one after another. They stay on your device, with no sign-in.
 - **Share one song** — tap "Share" on any song to copy a link that opens straight to that song's lyrics; perfect for sending in WhatsApp.
 - **Share or bookmark any view** — your search and filters are saved in the page's web link.
+- **Watch a series in order** — multi-part recordings like Sumadhwa Vijaya, Srinivasa Kalyana and Dwadasha Stotra are grouped so you can play every part from the beginning, in order.
+- **A "Song of the day"** — one song (that has its lyrics) is featured each day, the same for everyone, so there is always something to open and listen to.
+- **Download the lyrics PDF** — when the channel shared one, a **📄 PDF** button on the song opens it to read or save.
+- **Install it, use it offline** — add it to your phone's home screen like an app; once it has loaded, it keeps working without a connection.
 
 The full feature list is in [`DESIGN.md`](docs/DESIGN.md).
 
