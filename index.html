@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{var t=localStorage.getItem("daasoham_theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem("m16_theme")||localStorage.getItem("daasoham_theme");if(t!=="dark"&&t!=="light")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);var z=parseFloat(localStorage.getItem("m16_text"));if(z>0&&z!==1)document.documentElement.style.zoom=z;}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png">
 <title>Daasoham — Song Catalogue</title>
 <meta name="description" content="Search every song on the Daasoham YouTube channel — Kannada Haridasa songs, Sanskrit stotras and chants — with composer, singer, lyrics in multiple scripts, upload dates, views and links.">
@@ -51,12 +51,10 @@
   :focus:not(:focus-visible){outline:none;}
   header{background:linear-gradient(135deg,#7a1f1f,#b8541f);color:#fff;padding:22px 16px 18px;}
   header .wrap{max-width:1040px;margin:0 auto;position:relative;}
-  /* Dark glass, same as the Sripad and Reels banners: a white label on light glass is under AA contrast on the gradient */
-  .theme-toggle{position:absolute;top:0;right:0;background:rgba(0,0,0,.25);color:#fff;
-    border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;}
+  /* settings gear (assets/m16-settings.js) sits in the banner's top-right corner */
+  .m16-mount{position:absolute;top:0;right:0;}
   header :focus-visible{outline-color:#fff;}
-  .theme-toggle:hover{background:rgba(0,0,0,.36);}
-  header h1{margin:0;font-size:1.5rem;line-height:1.25;letter-spacing:.2px;padding-right:5rem;}
+  header h1{margin:0;font-size:1.5rem;line-height:1.25;letter-spacing:.2px;padding-right:8rem;min-height:44px;}
   header p{margin:6px 0 0;color:#ffe9d6;font-size:15px;}
   header p a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
   .counts{margin-top:10px;font-size:14px;color:#ffd9bf;}
@@ -171,6 +169,7 @@
   footer{max-width:1040px;margin:24px auto 40px;padding:14px 16px;color:var(--muted);
     font-size:.8rem;border-top:1px solid var(--line);}
   footer a{color:var(--accent);}
+  .mtnote{margin-top:10px;font-size:.78rem;color:var(--muted);}
   .loading{padding:50px 10px;text-align:center;color:var(--muted);}
   .meta .flink{color:var(--accent);cursor:pointer;}
   .meta .flink:hover{text-decoration:underline;}
@@ -191,7 +190,7 @@
   .lm-related a{color:var(--accent);cursor:pointer;text-decoration:none;}
   .lm-related a:hover{text-decoration:underline;}
   @media print{
-    header, main, footer, .theme-toggle { display:none !important; }
+    header, main, footer, .m16-mount { display:none !important; }
     .lyrics-modal{position:static !important;display:block !important;background:#fff !important;padding:0 !important;}
     .lyrics-modal:not(.open){display:none !important;}
     .lm-box{box-shadow:none !important;max-height:none !important;width:auto !important;border:none !important;}
@@ -233,7 +232,6 @@
     .pick{font-size:.9rem;padding:10px 14px;}
     .card .actions .btn,.card .actions .fav{padding:10px 12px;font-size:.9rem;}
     a.watch{padding:9px 6px;}
-    .theme-toggle{padding:10px 13px;}
     .playall,.clearbtn{font-size:.9rem;padding:10px 14px;}
     /* bigger tap targets inside the lyrics modal too */
     .lm-tab{padding:10px 13px;}
@@ -242,7 +240,7 @@
     .lm-x{padding:11px 15px;font-size:.92rem;}
     /* trim the header so the search box is reachable sooner */
     header{padding:16px 14px 14px;}
-    header h1{font-size:1.25rem;padding-right:4.6rem;}
+    header h1{font-size:1.25rem;padding-right:7rem;}
     header p{font-size:14px;}
   }
   /* Own dropdown arrow, inset from the edge (the browser's sits tight in the corner); same on Daasoham, Sripad and Reels */
@@ -256,9 +254,9 @@
 <body>
 <header>
   <div class="wrap">
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: auto. Click to change (Auto, Light, Dark).">◐ Auto</button>
-    <h1>Daasoham — Song Catalogue</h1>
-    <p>Browse and search every song on the <a href="https://www.youtube.com/@daasoham" target="_blank" rel="noopener">Daasoham YouTube channel</a>: Kannada devaranamas of the Haridasas, Sanskrit stotras and serialized recitations.</p>
+    <div class="m16-mount" id="m16Mount"></div>
+    <h1 data-i18n="h1">Daasoham — Song Catalogue</h1>
+    <p data-i18n-html="intro">Browse and search every song on the <a href="https://www.youtube.com/@daasoham" target="_blank" rel="noopener">Daasoham YouTube channel</a>: Kannada devaranamas of the Haridasas, Sanskrit stotras and serialized recitations.</p>
     <div class="counts" id="counts">Loading catalog…</div>
   </div>
 </header>
@@ -267,48 +265,48 @@
   <div class="controls">
     <div class="row">
       <div class="searchbox">
-        <input type="search" id="q" placeholder="Search a song, composer, singer or a lyric line…" aria-label="Search songs" autocomplete="off" aria-autocomplete="list">
+        <input type="search" id="q" placeholder="Search a song, composer, singer or a lyric line…" data-i18n-placeholder="ph_search" aria-label="Search songs" data-i18n-aria="aria_search" autocomplete="off" aria-autocomplete="list">
         <ul class="suggest" id="suggest" role="listbox"></ul>
       </div>
     </div>
     <div class="row mtoggles">
-      <button class="mtoggle" id="mtFilters" type="button" aria-expanded="false" aria-controls="filtersRow">⚙ Filters &amp; sort</button>
-      <button class="mtoggle" id="mtDiscover" type="button" aria-expanded="false" aria-controls="discover">✨ Browse &amp; discover</button>
+      <button class="mtoggle" id="mtFilters" data-i18n="mt_filters" type="button" aria-expanded="false" aria-controls="filtersRow">⚙ Filters &amp; sort</button>
+      <button class="mtoggle" id="mtDiscover" data-i18n="mt_discover" type="button" aria-expanded="false" aria-controls="discover">✨ Browse &amp; discover</button>
     </div>
     <div class="row filters" id="filtersRow">
-      <select id="lang" aria-label="Filter by language"><option value="">All languages</option></select>
-      <select id="composer" aria-label="Filter by composer"><option value="">All composers</option></select>
-      <select id="script" aria-label="Filter by lyrics script">
-        <option value="">Any lyrics</option>
-        <option value="__any" selected>Has lyrics (any script)</option>
-        <option value="__pdf">Has a lyrics PDF</option>
-        <option value="lyrics_kannada">Lyrics in Kannada</option>
-        <option value="lyrics_devanagari">Lyrics in Devanagari</option>
-        <option value="lyrics_telugu">Lyrics in Telugu</option>
-        <option value="lyrics_tamil">Lyrics in Tamil</option>
-        <option value="lyrics_malayalam">Lyrics in Malayalam</option>
-        <option value="lyrics_english">Lyrics in Roman (English letters)</option>
+      <select id="lang" aria-label="Filter by language" data-i18n-aria="f_lang"><option value="" data-i18n="all_lang">All languages</option></select>
+      <select id="composer" aria-label="Filter by composer" data-i18n-aria="f_comp"><option value="" data-i18n="all_comp">All composers</option></select>
+      <select id="script" aria-label="Filter by lyrics script" data-i18n-aria="f_script">
+        <option data-i18n="s_any" value="">Any lyrics</option>
+        <option data-i18n="s_has" value="__any" selected>Has lyrics (any script)</option>
+        <option data-i18n="s_pdf" value="__pdf">Has a lyrics PDF</option>
+        <option data-i18n="s_kn" value="lyrics_kannada">Lyrics in Kannada</option>
+        <option data-i18n="s_dv" value="lyrics_devanagari">Lyrics in Devanagari</option>
+        <option data-i18n="s_te" value="lyrics_telugu">Lyrics in Telugu</option>
+        <option data-i18n="s_ta" value="lyrics_tamil">Lyrics in Tamil</option>
+        <option data-i18n="s_ml" value="lyrics_malayalam">Lyrics in Malayalam</option>
+        <option data-i18n="s_en" value="lyrics_english">Lyrics in Roman (English letters)</option>
       </select>
-      <select id="type" aria-label="Filter by video or Short">
-        <option value="">Videos &amp; Shorts</option>
-        <option value="video">Videos only</option>
-        <option value="short">Shorts only</option>
+      <select id="type" aria-label="Filter by video or Short" data-i18n-aria="f_type">
+        <option data-i18n="t_all" value="">Videos &amp; Shorts</option>
+        <option data-i18n="t_video" value="video">Videos only</option>
+        <option data-i18n="t_short" value="short">Shorts only</option>
       </select>
-      <select id="sort" aria-label="Sort songs">
-        <option value="views">Most viewed</option>
-        <option value="likes">Most liked</option>
-        <option value="newest">Newest first</option>
-        <option value="oldest">Oldest first</option>
-        <option value="longest">Longest first</option>
-        <option value="shortest">Shortest first</option>
-        <option value="title">Title A–Z</option>
+      <select id="sort" aria-label="Sort songs" data-i18n-aria="f_sort">
+        <option data-i18n="o_views" value="views">Most viewed</option>
+        <option data-i18n="o_likes" value="likes">Most liked</option>
+        <option data-i18n="o_newest" value="newest">Newest first</option>
+        <option data-i18n="o_oldest" value="oldest">Oldest first</option>
+        <option data-i18n="o_longest" value="longest">Longest first</option>
+        <option data-i18n="o_shortest" value="shortest">Shortest first</option>
+        <option data-i18n="o_title" value="title">Title A–Z</option>
       </select>
     </div>
     <div class="resultrow">
       <span class="resultline" id="resultline"></span>
-      <button class="hlchip" id="hlChip" type="button" title="Showing only songs whose lyrics are written out — tap to show all songs" hidden>Has lyrics ✕</button>
+      <button class="hlchip" id="hlChip" type="button" title="Showing only songs whose lyrics are written out — tap to show all songs" data-i18n-title="hl_title" data-i18n="hl" hidden>Has lyrics ✕</button>
       <button class="btn playall" id="playAll" type="button" hidden>▶ Play all on YouTube</button>
-      <button class="btn clearbtn" id="clearBtn" type="button" hidden>✕ Clear filters</button>
+      <button class="btn clearbtn" id="clearBtn" type="button" data-i18n="clear" hidden>✕ Clear filters</button>
     </div>
   </div>
 
@@ -325,32 +323,34 @@
   <div class="lm-box" id="lmBox" role="dialog" aria-modal="true" aria-labelledby="lmTitle" tabindex="-1">
     <div class="lm-bar">
       <span class="lm-title" id="lmTitle"></span>
-      <div class="lm-size" title="Text size">
-        <button class="az-sm" id="lmSmaller" type="button" aria-label="Smaller text">A−</button>
-        <button class="az-lg" id="lmBigger" type="button" aria-label="Larger text">A+</button>
+      <div class="lm-size" title="Text size" data-i18n-title="lm_textsize">
+        <button class="az-sm" id="lmSmaller" type="button" aria-label="Smaller text" data-i18n-aria="lm_smaller">A−</button>
+        <button class="az-lg" id="lmBigger" type="button" aria-label="Larger text" data-i18n-aria="lm_larger">A+</button>
       </div>
       <a class="btn" id="lmPdf" href="#" target="_blank" rel="noopener" style="display:none">📄 PDF</a>
-      <button class="btn lm-dual" id="lmDual" type="button" aria-pressed="false" title="Show a second script under each line">⇄ Dual</button>
-      <button class="btn lm-print" id="lmPrint" type="button" title="Print the lyrics">🖨</button>
-      <button class="btn lm-copy" id="lmCopy" type="button">Copy</button>
-      <button class="lm-x" id="lmClose" type="button">✕ Close</button>
+      <button class="btn lm-dual" id="lmDual" type="button" aria-pressed="false" title="Show a second script under each line" data-i18n-title="dual_title" data-i18n="dual">⇄ Dual</button>
+      <button class="btn lm-print" id="lmPrint" type="button" title="Print the lyrics" data-i18n-title="print_title">🖨</button>
+      <button class="btn lm-copy" id="lmCopy" type="button" data-i18n="copy">Copy</button>
+      <button class="lm-x" id="lmClose" type="button" data-i18n="close">✕ Close</button>
     </div>
-    <div class="lm-tabs" id="lmTabs" role="tablist" aria-label="Lyrics script"></div>
-    <div class="lm-body" id="lmBody" role="tabpanel" tabindex="0" aria-label="Lyrics"></div>
+    <div class="lm-tabs" id="lmTabs" role="tablist" aria-label="Lyrics script" data-i18n-aria="tabs_aria"></div>
+    <div class="lm-body" id="lmBody" role="tabpanel" tabindex="0" aria-label="Lyrics" data-i18n-aria="body_aria"></div>
     <div class="lm-related" id="lmRelated"></div>
   </div>
 </div>
 
 <footer>
-  Unofficial catalog of publicly available information from the
+  <div data-i18n-html="footer">  Unofficial catalog of publicly available information from the
   <a href="https://www.youtube.com/@daasoham" target="_blank" rel="noopener">Daasoham YouTube channel</a>
   (title, composer, singer, lyrics from description, upload date and view count).
   <br>Lyrics are shown exactly as described in the videos. Nothing here is transcribed.
   <br>Data files: <a href="data/raw.csv">raw.csv</a> (as collected from YouTube) and
   <a id="csvlink" href="data/processed.csv">processed.csv</a> (cleaned, used by this page).
-  <br><br>Spot a mistake — a wrong composer, series or date? <a href="https://github.com/balaji4aws/daasoham/issues/new?title=Correction&amp;body=Song%20link%20or%20title%3A%0AWhat%20is%20wrong%3A" target="_blank" rel="noopener">Report a correction</a>.
+  <br><br>Spot a mistake — a wrong composer, series or date? <a href="https://github.com/balaji4aws/daasoham/issues/new?title=Correction&amp;body=Song%20link%20or%20title%3A%0AWhat%20is%20wrong%3A" target="_blank" rel="noopener">Report a correction</a>.</div>
+  <div id="mtnote" class="mtnote" hidden></div>
 </footer>
 
+<script src="assets/m16-settings.js"></script>
 <script>
 const SCRIPT_COLS = [
   ["lyrics_kannada","ಕನ್ನಡ Kannada"],
@@ -381,8 +381,7 @@ function parseCSV(text){
   return rows;
 }
 
-const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function fmtDate(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m?(+m[3])+" "+MON[+m[2]-1]+" "+m[1]:(s||""); }
+function fmtDate(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m?(+m[3])+" "+t("mon").split(",")[+m[2]-1]+" "+m[1]:(s||""); }
 function fmtViews(n){ n=parseInt(n||"0",10)||0;
   if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1)+"M";
   if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1)+"K";
@@ -395,27 +394,320 @@ let DATA=[], SUGG=[], activeIdx=-1;
 let currentOut=[], rendered=0; const PAGE=48;   // render in pages for fast first paint
 const el=id=>document.getElementById(id);
 
-// --- Theme: Auto (follows the device) -> Light -> Dark, remembered per browser.
-// The <head> script set the initial theme (no flash); a missing or "auto" value follows the device.
-const THEME_KEY="daasoham_theme";
-const THEME_LABELS={auto:"◐ Auto",light:"☀ Light",dark:"☾ Dark"};
-const darkMQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
-function themePref(){ let t=null; try{ t=localStorage.getItem(THEME_KEY); }catch(e){} return (t==="light"||t==="dark")?t:"auto"; }
-function applyTheme(pref){
-  const t=pref==="auto"?((darkMQ&&darkMQ.matches)?"dark":"light"):pref;
-  document.documentElement.setAttribute("data-theme",t);
-  const b=el("themeToggle");
-  if(b){ b.textContent=THEME_LABELS[pref]; b.setAttribute("aria-label","Theme: "+pref+". Click to change (Auto, Light, Dark)."); }
+// --- Settings gear (language, text size, theme) from assets/m16-settings.js; it also owns data-theme.
+// --- Interface strings (en/kn/te/ta/hi). Data (titles, names, lyrics) is never translated.
+// kn/te/ta/hi are machine-translated; t() falls back to English for any missing key.
+const A_YT='<a href="https://www.youtube.com/@daasoham" target="_blank" rel="noopener">';
+const A_ISSUE='<a href="https://github.com/balaji4aws/daasoham/issues/new?title=Correction&amp;body=Song%20link%20or%20title%3A%0AWhat%20is%20wrong%3A" target="_blank" rel="noopener">';
+const A_TR='<a href="https://github.com/balaji4aws/daasoham/issues/new?title=Translation%20correction&amp;body=Language%3A%0AWhat%20is%20wrong%3A" target="_blank" rel="noopener">';
+const A_RAW='<a href="data/raw.csv">', A_CSV='<a id="csvlink" href="data/processed.csv">';
+const STR={
+en:{
+h1:"Daasoham — Song Catalogue",
+intro:`Browse and search every song on the ${A_YT}Daasoham YouTube channel</a>: Kannada devaranamas of the Haridasas, Sanskrit stotras and serialized recitations.`,
+loading_catalog:"Loading catalog…",
+counts:"{n} songs · {w} with lyrics · latest upload {d}",
+ph_search:"Search a song, composer, singer or a lyric line…", aria_search:"Search songs",
+mt_filters:"⚙ Filters & sort", mt_discover:"✨ Browse & discover",
+f_lang:"Filter by language", f_comp:"Filter by composer", f_script:"Filter by lyrics script", f_type:"Filter by video or Short", f_sort:"Sort songs",
+all_lang:"All languages", all_comp:"All composers",
+s_any:"Any lyrics", s_has:"Has lyrics (any script)", s_pdf:"Has a lyrics PDF", s_kn:"Lyrics in Kannada", s_dv:"Lyrics in Devanagari",
+s_te:"Lyrics in Telugu", s_ta:"Lyrics in Tamil", s_ml:"Lyrics in Malayalam", s_en:"Lyrics in Roman (English letters)",
+t_all:"Videos & Shorts", t_video:"Videos only", t_short:"Shorts only",
+o_views:"Most viewed", o_likes:"Most liked", o_newest:"Newest first", o_oldest:"Oldest first", o_longest:"Longest first", o_shortest:"Shortest first", o_title:"Title A–Z",
+hl:"Has lyrics ✕", hl_title:"Showing only songs whose lyrics are written out — tap to show all songs", clear:"✕ Clear filters",
+loading_songs:"Loading songs…",
+err_load:"Could not load the catalog ({e}).<br>This page reads <code>data/processed.csv</code>, so open it from a web server (for example GitHub Pages), not straight off disk.",
+lm_textsize:"Text size", lm_smaller:"Smaller text", lm_larger:"Larger text", dual_title:"Show a second script under each line", dual:"⇄ Dual",
+print_title:"Print the lyrics", copy:"Copy", close:"✕ Close", tabs_aria:"Lyrics script", body_aria:"Lyrics",
+footer:`Unofficial catalog of publicly available information from the
+  ${A_YT}Daasoham YouTube channel</a>
+  (title, composer, singer, lyrics from description, upload date and view count).
+  <br>Lyrics are shown exactly as described in the videos. Nothing here is transcribed.
+  <br>Data files: ${A_RAW}raw.csv</a> (as collected from YouTube) and
+  ${A_CSV}processed.csv</a> (cleaned, used by this page).
+  <br><br>Spot a mistake — a wrong composer, series or date? ${A_ISSUE}Report a correction</a>.`,
+mtnote:"This interface text was machine-translated. Spot a mistake? {link}.", mtlink:"Tell us",
+note:"Song titles and lyrics stay in the language they were written in.",
+mon:"Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+browse:"Browse:", fav:"★ Favourites ({n})", recent:"🕘 Recently viewed ({n})", surprise:"🎲 Surprise me", stats:"📊 Stats", series_label:"Watch in order:",
+fav_none:"No starred songs yet. Tap the ☆ on any song to save it here — it stays on this device.",
+no_match:"No songs match these filters.",
+result:"{n} of {m} songs", series_res:"{s} · {n} parts, oldest first",
+play_series_all:"▶ Play all {n} in order", play_series_range:"▶ Play {a}–{b} of {n} in order",
+play_fav:"▶ Play my favourites ({n})", play_all:"▶ Play all {n} on YouTube",
+play_fav_first:"▶ Play first {c} favourites", play_fav_next:"▶ Play next {c} favourites",
+play_first:"▶ Play first {c} on YouTube", play_next:"▶ Play next {c} on YouTube",
+composer_title:"More by this composer", music:"music: {x}", views:"{v} views",
+subs_cc:"Lyrics shown in the video subtitles (CC).",
+rm_fav:"Remove from favourites", save_fav:"Save to favourites", saved:"★ Saved", save:"☆ Save",
+pdf_open:"Open the lyrics PDF (opens in a new tab)", new:"✨ New", watch:"▶ Watch", lyrics:"📖 Lyrics", share:"🔗 Share",
+share_title:"Copy a link to this song", copied_link:"Link copied ✓", copied:"Copied ✓",
+sotd:"🪔 Song of the day",
+st_lang:"By language", st_year:"By year", st_coll:"Collection", st_total:"Total songs", st_wl:"With lyrics", st_comps:"Composers",
+k_composer:"composer", k_singer:"singer", k_song:"song",
+nolyr:"The words for this song are not written out in its description. ", watch_yt:"▶ Watch it on YouTube",
+nolyr_subs:" — they appear in the video’s subtitles.", nolyr_end:".",
+auto:"auto",
+xlit_note:"⚠ Machine transliteration — letters converted automatically from {s}, <b>not human-verified</b>, so expect mistakes{x}.",
+tamil_extra:"; Tamil especially cannot show some sounds (kha/ga/gha) distinctly",
+converting:"Converting…", no_src:"No source lyrics to convert from.", no_conv:"Could not convert this song.", nothing:"Nothing to show.",
+dual_note:"Dual view — {s} under each line (machine-made, not human-verified).",
+more_by:"More by {x}", more_in:"More in {x}",
+conv_fail:"Could not load the converter — you may be offline and it is not cached yet."
+},
+kn:{
+h1:"Daasoham — ಹಾಡುಗಳ ಪಟ್ಟಿ",
+intro:`${A_YT}Daasoham YouTube ಚಾನೆಲ್</a>ನಲ್ಲಿರುವ ಎಲ್ಲ ಹಾಡುಗಳನ್ನು ಹುಡುಕಿ, ನೋಡಿ: ಹರಿದಾಸರ ಕನ್ನಡ ದೇವರನಾಮಗಳು, ಸಂಸ್ಕೃತ ಸ್ತೋತ್ರಗಳು ಮತ್ತು ಸರಣಿ ಪಾರಾಯಣಗಳು.`,
+loading_catalog:"ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+counts:"{n} ಹಾಡುಗಳು · {w} ಹಾಡುಗಳಿಗೆ ಸಾಹಿತ್ಯ ಇದೆ · ಇತ್ತೀಚಿನ ಅಪ್‌ಲೋಡ್ {d}",
+ph_search:"ಹಾಡು, ರಚನೆಕಾರ, ಗಾಯಕ ಅಥವಾ ಸಾಹಿತ್ಯದ ಸಾಲನ್ನು ಹುಡುಕಿ…", aria_search:"ಹಾಡುಗಳನ್ನು ಹುಡುಕಿ",
+mt_filters:"⚙ ಫಿಲ್ಟರ್ ಮತ್ತು ಕ್ರಮ", mt_discover:"✨ ಇನ್ನಷ್ಟು ನೋಡಿ",
+f_lang:"ಭಾಷೆಯ ಪ್ರಕಾರ ಫಿಲ್ಟರ್", f_comp:"ರಚನೆಕಾರರ ಪ್ರಕಾರ ಫಿಲ್ಟರ್", f_script:"ಸಾಹಿತ್ಯದ ಲಿಪಿಯ ಪ್ರಕಾರ ಫಿಲ್ಟರ್", f_type:"ವೀಡಿಯೊ ಅಥವಾ ಶಾರ್ಟ್ ಪ್ರಕಾರ ಫಿಲ್ಟರ್", f_sort:"ಹಾಡುಗಳ ಕ್ರಮ",
+all_lang:"ಎಲ್ಲಾ ಭಾಷೆಗಳು", all_comp:"ಎಲ್ಲಾ ರಚನೆಕಾರರು",
+s_any:"ಯಾವುದೇ ಸಾಹಿತ್ಯ", s_has:"ಸಾಹಿತ್ಯ ಇದೆ (ಯಾವುದೇ ಲಿಪಿ)", s_pdf:"ಸಾಹಿತ್ಯದ PDF ಇದೆ", s_kn:"ಕನ್ನಡದಲ್ಲಿ ಸಾಹಿತ್ಯ", s_dv:"ದೇವನಾಗರಿಯಲ್ಲಿ ಸಾಹಿತ್ಯ",
+s_te:"ತೆಲುಗಿನಲ್ಲಿ ಸಾಹಿತ್ಯ", s_ta:"ತಮಿಳಿನಲ್ಲಿ ಸಾಹಿತ್ಯ", s_ml:"ಮಲಯಾಳಂನಲ್ಲಿ ಸಾಹಿತ್ಯ", s_en:"ರೋಮನ್ (ಇಂಗ್ಲಿಷ್ ಅಕ್ಷರ) ಲಿಪಿಯಲ್ಲಿ ಸಾಹಿತ್ಯ",
+t_all:"ವೀಡಿಯೊ ಮತ್ತು ಶಾರ್ಟ್ಸ್", t_video:"ವೀಡಿಯೊಗಳು ಮಾತ್ರ", t_short:"ಶಾರ್ಟ್ಸ್ ಮಾತ್ರ",
+o_views:"ಹೆಚ್ಚು ವೀಕ್ಷಣೆ", o_likes:"ಹೆಚ್ಚು ಲೈಕ್", o_newest:"ಹೊಸದು ಮೊದಲು", o_oldest:"ಹಳೆಯದು ಮೊದಲು", o_longest:"ಉದ್ದದ್ದು ಮೊದಲು", o_shortest:"ಚಿಕ್ಕದು ಮೊದಲು", o_title:"ಹೆಸರಿನ ಕ್ರಮ (A–Z)",
+hl:"ಸಾಹಿತ್ಯ ಇದೆ ✕", hl_title:"ಸಾಹಿತ್ಯ ಬರೆದಿರುವ ಹಾಡುಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ — ಎಲ್ಲಾ ಹಾಡುಗಳನ್ನು ನೋಡಲು ಒತ್ತಿ", clear:"✕ ಫಿಲ್ಟರ್ ತೆಗೆಯಿರಿ",
+loading_songs:"ಹಾಡುಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
+err_load:"ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ ({e}).<br>ಈ ಪುಟ <code>data/processed.csv</code> ಓದುತ್ತದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ವೆಬ್ ಸರ್ವರ್‌ನಿಂದ (ಉದಾ. GitHub Pages) ತೆರೆಯಿರಿ, ಡಿಸ್ಕ್‌ನಿಂದ ನೇರವಾಗಿ ಅಲ್ಲ.",
+lm_textsize:"ಅಕ್ಷರದ ಗಾತ್ರ", lm_smaller:"ಚಿಕ್ಕ ಅಕ್ಷರ", lm_larger:"ದೊಡ್ಡ ಅಕ್ಷರ", dual_title:"ಪ್ರತಿ ಸಾಲಿನ ಕೆಳಗೆ ಇನ್ನೊಂದು ಲಿಪಿ ತೋರಿಸಿ", dual:"⇄ ಎರಡು ಲಿಪಿ",
+print_title:"ಸಾಹಿತ್ಯ ಮುದ್ರಿಸಿ", copy:"ನಕಲಿಸಿ", close:"✕ ಮುಚ್ಚಿ", tabs_aria:"ಸಾಹಿತ್ಯದ ಲಿಪಿ", body_aria:"ಸಾಹಿತ್ಯ",
+footer:`ಸಾರ್ವಜನಿಕವಾಗಿ ಲಭ್ಯವಿರುವ ಮಾಹಿತಿಯ ಅನಧಿಕೃತ ಪಟ್ಟಿ — ${A_YT}Daasoham YouTube ಚಾನೆಲ್</a>ನಿಂದ
+  (ಶೀರ್ಷಿಕೆ, ರಚನೆಕಾರ, ಗಾಯಕ, ವಿವರಣೆಯಲ್ಲಿರುವ ಸಾಹಿತ್ಯ, ಅಪ್‌ಲೋಡ್ ದಿನಾಂಕ ಮತ್ತು ವೀಕ್ಷಣೆಗಳು).
+  <br>ಸಾಹಿತ್ಯವನ್ನು ವೀಡಿಯೊಗಳ ವಿವರಣೆಯಲ್ಲಿರುವಂತೆಯೇ ತೋರಿಸಲಾಗಿದೆ. ಇಲ್ಲಿ ಯಾವುದನ್ನೂ ಕೇಳಿ ಬರೆದಿಲ್ಲ.
+  <br>ಡೇಟಾ ಫೈಲ್‌ಗಳು: ${A_RAW}raw.csv</a> (YouTube ನಿಂದ ಸಂಗ್ರಹಿಸಿದ್ದು) ಮತ್ತು
+  ${A_CSV}processed.csv</a> (ಸ್ವಚ್ಛಗೊಳಿಸಿದ್ದು, ಈ ಪುಟ ಇದನ್ನೇ ಬಳಸುತ್ತದೆ).
+  <br><br>ತಪ್ಪು ಕಂಡಿತೇ — ರಚನೆಕಾರ, ಸರಣಿ ಅಥವಾ ದಿನಾಂಕ? ${A_ISSUE}ತಿದ್ದುಪಡಿ ತಿಳಿಸಿ</a>.`,
+mtnote:"ಈ ಪುಟದ ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಯಂತ್ರದ ಮೂಲಕ ಅನುವಾದಿಸಲಾಗಿದೆ. ತಪ್ಪು ಕಂಡರೆ {link}.", mtlink:"ನಮಗೆ ತಿಳಿಸಿ",
+note:"ಹಾಡಿನ ಹೆಸರು ಮತ್ತು ಸಾಹಿತ್ಯ ಬರೆದ ಭಾಷೆಯಲ್ಲೇ ಇರುತ್ತವೆ.",
+mon:"ಜನ,ಫೆಬ್ರ,ಮಾರ್ಚ್,ಏಪ್ರಿ,ಮೇ,ಜೂನ್,ಜುಲೈ,ಆಗ,ಸೆಪ್ಟೆಂ,ಅಕ್ಟೋ,ನವೆಂ,ಡಿಸೆಂ",
+browse:"ನೋಡಿ:", fav:"★ ನೆಚ್ಚಿನವು ({n})", recent:"🕘 ಇತ್ತೀಚೆಗೆ ನೋಡಿದ್ದು ({n})", surprise:"🎲 ಯಾವುದೋ ಒಂದು ಹಾಡು", stats:"📊 ಅಂಕಿಅಂಶ", series_label:"ಕ್ರಮವಾಗಿ ನೋಡಿ:",
+fav_none:"ಇನ್ನೂ ಯಾವ ಹಾಡನ್ನೂ ಗುರುತಿಸಿಲ್ಲ. ಇಲ್ಲಿ ಉಳಿಸಲು ಯಾವುದೇ ಹಾಡಿನ ☆ ಒತ್ತಿ — ಇದು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತದೆ.",
+no_match:"ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಹಾಡುಗಳಿಲ್ಲ.",
+result:"{m} ಹಾಡುಗಳಲ್ಲಿ {n}", series_res:"{s} · {n} ಭಾಗಗಳು, ಹಳೆಯದು ಮೊದಲು",
+play_series_all:"▶ ಎಲ್ಲಾ {n} ಕ್ರಮವಾಗಿ ಪ್ಲೇ ಮಾಡಿ", play_series_range:"▶ {n} ರಲ್ಲಿ {a}–{b} ಕ್ರಮವಾಗಿ ಪ್ಲೇ ಮಾಡಿ",
+play_fav:"▶ ನನ್ನ ನೆಚ್ಚಿನವು ಪ್ಲೇ ಮಾಡಿ ({n})", play_all:"▶ ಎಲ್ಲಾ {n} YouTube ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಿ",
+play_fav_first:"▶ ಮೊದಲ {c} ನೆಚ್ಚಿನವು ಪ್ಲೇ ಮಾಡಿ", play_fav_next:"▶ ಮುಂದಿನ {c} ನೆಚ್ಚಿನವು ಪ್ಲೇ ಮಾಡಿ",
+play_first:"▶ ಮೊದಲ {c} YouTube ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಿ", play_next:"▶ ಮುಂದಿನ {c} YouTube ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಿ",
+composer_title:"ಈ ರಚನೆಕಾರರ ಇನ್ನಷ್ಟು ಹಾಡುಗಳು", music:"ಸಂಗೀತ: {x}", views:"{v} ವೀಕ್ಷಣೆ",
+subs_cc:"ಸಾಹಿತ್ಯ ವೀಡಿಯೊದ ಉಪಶೀರ್ಷಿಕೆಗಳಲ್ಲಿ (CC) ಇದೆ.",
+rm_fav:"ನೆಚ್ಚಿನವುಗಳಿಂದ ತೆಗೆಯಿರಿ", save_fav:"ನೆಚ್ಚಿನವುಗಳಲ್ಲಿ ಉಳಿಸಿ", saved:"★ ಉಳಿಸಿದೆ", save:"☆ ಉಳಿಸಿ",
+pdf_open:"ಸಾಹಿತ್ಯದ PDF ತೆರೆಯಿರಿ (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ)", new:"✨ ಹೊಸದು", watch:"▶ ನೋಡಿ", lyrics:"📖 ಸಾಹಿತ್ಯ", share:"🔗 ಹಂಚಿ",
+share_title:"ಈ ಹಾಡಿನ ಲಿಂಕ್ ನಕಲಿಸಿ", copied_link:"ಲಿಂಕ್ ನಕಲಾಯಿತು ✓", copied:"ನಕಲಾಯಿತು ✓",
+sotd:"🪔 ಇಂದಿನ ಹಾಡು",
+st_lang:"ಭಾಷೆಯ ಪ್ರಕಾರ", st_year:"ವರ್ಷದ ಪ್ರಕಾರ", st_coll:"ಸಂಗ್ರಹ", st_total:"ಒಟ್ಟು ಹಾಡುಗಳು", st_wl:"ಸಾಹಿತ್ಯ ಇರುವವು", st_comps:"ರಚನೆಕಾರರು",
+k_composer:"ರಚನೆಕಾರ", k_singer:"ಗಾಯಕ", k_song:"ಹಾಡು",
+nolyr:"ಈ ಹಾಡಿನ ಸಾಹಿತ್ಯ ಅದರ ವಿವರಣೆಯಲ್ಲಿ ಬರೆದಿಲ್ಲ. ", watch_yt:"▶ YouTube ನಲ್ಲಿ ನೋಡಿ",
+nolyr_subs:" — ಅವು ವೀಡಿಯೊದ ಉಪಶೀರ್ಷಿಕೆಗಳಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.", nolyr_end:".",
+auto:"ಸ್ವಯಂ",
+xlit_note:"⚠ ಯಂತ್ರದ ಲಿಪ್ಯಂತರ — {s} ಲಿಪಿಯಿಂದ ಅಕ್ಷರಗಳನ್ನು ತಾನಾಗಿ ಬದಲಿಸಲಾಗಿದೆ, <b>ಮನುಷ್ಯರು ಪರಿಶೀಲಿಸಿಲ್ಲ</b>, ಆದ್ದರಿಂದ ತಪ್ಪುಗಳಿರಬಹುದು{x}.",
+tamil_extra:"; ತಮಿಳಿನಲ್ಲಿ ಕೆಲವು ಧ್ವನಿಗಳನ್ನು (kha/ga/gha) ಬೇರೆಬೇರೆಯಾಗಿ ತೋರಿಸಲಾಗದು",
+converting:"ಬದಲಿಸಲಾಗುತ್ತಿದೆ…", no_src:"ಬದಲಿಸಲು ಮೂಲ ಸಾಹಿತ್ಯ ಇಲ್ಲ.", no_conv:"ಈ ಹಾಡನ್ನು ಬದಲಿಸಲಾಗಲಿಲ್ಲ.", nothing:"ತೋರಿಸಲು ಏನೂ ಇಲ್ಲ.",
+dual_note:"ಎರಡು ಲಿಪಿ ನೋಟ — ಪ್ರತಿ ಸಾಲಿನ ಕೆಳಗೆ {s} (ಯಂತ್ರದಿಂದ ಮಾಡಿದ್ದು, ಮನುಷ್ಯರು ಪರಿಶೀಲಿಸಿಲ್ಲ).",
+more_by:"{x} ರಚನೆಗಳು", more_in:"ಇನ್ನಷ್ಟು {x} ಹಾಡುಗಳು",
+conv_fail:"ಪರಿವರ್ತಕವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ — ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿರಬಹುದು, ಇದು ಇನ್ನೂ ಉಳಿಸಿಲ್ಲ."
+},
+te:{
+h1:"Daasoham — పాటల జాబితా",
+intro:`${A_YT}Daasoham YouTube ఛానెల్</a>లోని అన్ని పాటలను వెతికి చూడండి: హరిదాసుల కన్నడ దేవరనామాలు, సంస్కృత స్తోత్రాలు, వరుస పారాయణలు.`,
+loading_catalog:"జాబితా లోడ్ అవుతోంది…",
+counts:"{n} పాటలు · {w} పాటలకు సాహిత్యం ఉంది · తాజా అప్‌లోడ్ {d}",
+ph_search:"పాట, రచయిత, గాయకుడు లేదా సాహిత్యంలోని ఒక పంక్తిని వెతకండి…", aria_search:"పాటలను వెతకండి",
+mt_filters:"⚙ ఫిల్టర్లు, క్రమం", mt_discover:"✨ మరిన్ని చూడండి",
+f_lang:"భాష ప్రకారం ఫిల్టర్", f_comp:"రచయిత ప్రకారం ఫిల్టర్", f_script:"సాహిత్య లిపి ప్రకారం ఫిల్టర్", f_type:"వీడియో లేదా షార్ట్ ప్రకారం ఫిల్టర్", f_sort:"పాటల క్రమం",
+all_lang:"అన్ని భాషలు", all_comp:"అందరు రచయితలు",
+s_any:"ఏ సాహిత్యమైనా", s_has:"సాహిత్యం ఉంది (ఏ లిపి అయినా)", s_pdf:"సాహిత్యం PDF ఉంది", s_kn:"కన్నడంలో సాహిత్యం", s_dv:"దేవనాగరిలో సాహిత్యం",
+s_te:"తెలుగులో సాహిత్యం", s_ta:"తమిళంలో సాహిత్యం", s_ml:"మలయాళంలో సాహిత్యం", s_en:"రోమన్ (ఇంగ్లిష్ అక్షరాలు) లో సాహిత్యం",
+t_all:"వీడియోలు, షార్ట్స్", t_video:"వీడియోలు మాత్రమే", t_short:"షార్ట్స్ మాత్రమే",
+o_views:"ఎక్కువ వీక్షణలు", o_likes:"ఎక్కువ లైక్‌లు", o_newest:"కొత్తవి ముందు", o_oldest:"పాతవి ముందు", o_longest:"పొడవైనవి ముందు", o_shortest:"చిన్నవి ముందు", o_title:"పేరు క్రమం (A–Z)",
+hl:"సాహిత్యం ఉంది ✕", hl_title:"సాహిత్యం రాసి ఉన్న పాటలు మాత్రమే చూపిస్తున్నాం — అన్ని పాటలు చూడటానికి నొక్కండి", clear:"✕ ఫిల్టర్లు తీసివేయండి",
+loading_songs:"పాటలు లోడ్ అవుతున్నాయి…",
+err_load:"జాబితాను లోడ్ చేయలేకపోయాం ({e}).<br>ఈ పేజీ <code>data/processed.csv</code> ను చదువుతుంది, కాబట్టి దీన్ని వెబ్ సర్వర్ (ఉదా. GitHub Pages) నుండి తెరవండి, డిస్క్ నుండి నేరుగా కాదు.",
+lm_textsize:"అక్షర పరిమాణం", lm_smaller:"చిన్న అక్షరాలు", lm_larger:"పెద్ద అక్షరాలు", dual_title:"ప్రతి పంక్తి కింద మరో లిపి చూపించండి", dual:"⇄ రెండు లిపులు",
+print_title:"సాహిత్యం ప్రింట్ చేయండి", copy:"కాపీ", close:"✕ మూసివేయండి", tabs_aria:"సాహిత్య లిపి", body_aria:"సాహిత్యం",
+footer:`ఇది అధికారికం కాని జాబితా — ${A_YT}Daasoham YouTube ఛానెల్</a> నుండి అందరికీ లభించే సమాచారం
+  (శీర్షిక, రచయిత, గాయకుడు, వివరణలోని సాహిత్యం, అప్‌లోడ్ తేదీ, వీక్షణల సంఖ్య).
+  <br>సాహిత్యం వీడియోల వివరణలో ఉన్నట్లే చూపిస్తున్నాం. ఇక్కడ ఏదీ విని రాసింది కాదు.
+  <br>డేటా ఫైళ్లు: ${A_RAW}raw.csv</a> (YouTube నుండి సేకరించినవి), 
+  ${A_CSV}processed.csv</a> (శుభ్రం చేసినవి, ఈ పేజీ వీటినే వాడుతుంది).
+  <br><br>తప్పు కనిపించిందా — రచయిత, సిరీస్ లేదా తేదీ? ${A_ISSUE}సవరణ తెలియజేయండి</a>.`,
+mtnote:"ఈ పేజీలోని తెలుగు పాఠ్యం యంత్రం ద్వారా అనువదించబడింది. తప్పు కనిపిస్తే {link}.", mtlink:"మాకు చెప్పండి",
+note:"పాటల పేర్లు, సాహిత్యం రాసిన భాషలోనే ఉంటాయి.",
+mon:"జన,ఫిబ్ర,మార్చి,ఏప్రి,మే,జూన్,జూలై,ఆగ,సెప్టెం,అక్టో,నవం,డిసెం",
+browse:"చూడండి:", fav:"★ ఇష్టమైనవి ({n})", recent:"🕘 ఇటీవల చూసినవి ({n})", surprise:"🎲 ఏదో ఒక పాట", stats:"📊 గణాంకాలు", series_label:"వరుసగా చూడండి:",
+fav_none:"ఇంకా ఏ పాటనూ గుర్తు పెట్టలేదు. ఇక్కడ దాచడానికి ఏదైనా పాటపై ☆ నొక్కండి — ఇది ఈ పరికరంలోనే ఉంటుంది.",
+no_match:"ఈ ఫిల్టర్లకు సరిపోయే పాటలు లేవు.",
+result:"{m} పాటల్లో {n}", series_res:"{s} · {n} భాగాలు, పాతవి ముందు",
+play_series_all:"▶ మొత్తం {n} వరుసగా ప్లే చేయండి", play_series_range:"▶ {n} లో {a}–{b} వరుసగా ప్లే చేయండి",
+play_fav:"▶ నా ఇష్టమైనవి ప్లే చేయండి ({n})", play_all:"▶ మొత్తం {n} YouTube లో ప్లే చేయండి",
+play_fav_first:"▶ మొదటి {c} ఇష్టమైనవి ప్లే చేయండి", play_fav_next:"▶ తర్వాతి {c} ఇష్టమైనవి ప్లే చేయండి",
+play_first:"▶ మొదటి {c} YouTube లో ప్లే చేయండి", play_next:"▶ తర్వాతి {c} YouTube లో ప్లే చేయండి",
+composer_title:"ఈ రచయిత మరిన్ని పాటలు", music:"సంగీతం: {x}", views:"{v} వీక్షణలు",
+subs_cc:"సాహిత్యం వీడియో సబ్‌టైటిల్స్‌లో (CC) ఉంది.",
+rm_fav:"ఇష్టమైన వాటి నుండి తీసివేయండి", save_fav:"ఇష్టమైన వాటిలో దాచండి", saved:"★ దాచారు", save:"☆ దాచండి",
+pdf_open:"సాహిత్యం PDF తెరవండి (కొత్త ట్యాబ్‌లో)", new:"✨ కొత్త", watch:"▶ చూడండి", lyrics:"📖 సాహిత్యం", share:"🔗 షేర్",
+share_title:"ఈ పాట లింక్ కాపీ చేయండి", copied_link:"లింక్ కాపీ అయింది ✓", copied:"కాపీ అయింది ✓",
+sotd:"🪔 ఈ రోజు పాట",
+st_lang:"భాష ప్రకారం", st_year:"సంవత్సరం ప్రకారం", st_coll:"సేకరణ", st_total:"మొత్తం పాటలు", st_wl:"సాహిత్యం ఉన్నవి", st_comps:"రచయితలు",
+k_composer:"రచయిత", k_singer:"గాయకుడు", k_song:"పాట",
+nolyr:"ఈ పాట సాహిత్యం దాని వివరణలో రాసి లేదు. ", watch_yt:"▶ YouTube లో చూడండి",
+nolyr_subs:" — అవి వీడియో సబ్‌టైటిల్స్‌లో కనిపిస్తాయి.", nolyr_end:".",
+auto:"ఆటో",
+xlit_note:"⚠ యంత్ర లిప్యంతరీకరణ — {s} నుండి అక్షరాలు ఆటోమేటిక్‌గా మార్చబడ్డాయి, <b>మనుషులు సరిచూడలేదు</b>, కాబట్టి తప్పులు ఉండవచ్చు{x}.",
+tamil_extra:"; తమిళంలో కొన్ని ధ్వనులను (kha/ga/gha) వేరువేరుగా చూపలేం",
+converting:"మారుస్తున్నాం…", no_src:"మార్చడానికి మూల సాహిత్యం లేదు.", no_conv:"ఈ పాటను మార్చలేకపోయాం.", nothing:"చూపించడానికి ఏమీ లేదు.",
+dual_note:"రెండు లిపుల వీక్షణ — ప్రతి పంక్తి కింద {s} (యంత్రం చేసింది, మనుషులు సరిచూడలేదు).",
+more_by:"{x} రచనలు", more_in:"మరిన్ని {x} పాటలు",
+conv_fail:"కన్వర్టర్‌ను లోడ్ చేయలేకపోయాం — మీరు ఆఫ్‌లైన్‌లో ఉండవచ్చు, ఇది ఇంకా సేవ్ కాలేదు."
+},
+ta:{
+h1:"Daasoham — பாடல் பட்டியல்",
+intro:`${A_YT}Daasoham YouTube சேனலில்</a> உள்ள அனைத்துப் பாடல்களையும் தேடிப் பாருங்கள்: ஹரிதாசர்களின் கன்னட தேவர்நாமங்கள், சமஸ்கிருத ஸ்தோத்திரங்கள், தொடர் பாராயணங்கள்.`,
+loading_catalog:"பட்டியல் ஏற்றப்படுகிறது…",
+counts:"{n} பாடல்கள் · {w} பாடல்களுக்கு வரிகள் உள்ளன · சமீபத்திய பதிவேற்றம் {d}",
+ph_search:"பாடல், இயற்றியவர், பாடகர் அல்லது வரியைத் தேடுங்கள்…", aria_search:"பாடல்களைத் தேடு",
+mt_filters:"⚙ வடிகட்டி & வரிசை", mt_discover:"✨ மேலும் பாருங்கள்",
+f_lang:"மொழி வாரியாக வடிகட்டு", f_comp:"இயற்றியவர் வாரியாக வடிகட்டு", f_script:"வரிகளின் எழுத்து வாரியாக வடிகட்டு", f_type:"வீடியோ அல்லது ஷார்ட் வாரியாக வடிகட்டு", f_sort:"பாடல்களை வரிசைப்படுத்து",
+all_lang:"அனைத்து மொழிகள்", all_comp:"அனைத்து இயற்றியவர்கள்",
+s_any:"எந்த வரிகளும்", s_has:"வரிகள் உள்ளவை (எந்த எழுத்திலும்)", s_pdf:"வரிகள் PDF உள்ளவை", s_kn:"கன்னடத்தில் வரிகள்", s_dv:"தேவநாகரியில் வரிகள்",
+s_te:"தெலுங்கில் வரிகள்", s_ta:"தமிழில் வரிகள்", s_ml:"மலையாளத்தில் வரிகள்", s_en:"ரோமன் (ஆங்கில எழுத்து) வரிகள்",
+t_all:"வீடியோக்கள் & ஷார்ட்ஸ்", t_video:"வீடியோக்கள் மட்டும்", t_short:"ஷார்ட்ஸ் மட்டும்",
+o_views:"அதிகம் பார்த்தவை", o_likes:"அதிக விருப்பம்", o_newest:"புதியவை முதலில்", o_oldest:"பழையவை முதலில்", o_longest:"நீளமானவை முதலில்", o_shortest:"சிறியவை முதலில்", o_title:"பெயர் வரிசை (A–Z)",
+hl:"வரிகள் உள்ளவை ✕", hl_title:"வரிகள் எழுதப்பட்ட பாடல்கள் மட்டும் காட்டப்படுகின்றன — அனைத்தையும் பார்க்கத் தொடுங்கள்", clear:"✕ வடிகட்டிகளை நீக்கு",
+loading_songs:"பாடல்கள் ஏற்றப்படுகின்றன…",
+err_load:"பட்டியலை ஏற்ற முடியவில்லை ({e}).<br>இந்தப் பக்கம் <code>data/processed.csv</code> கோப்பைப் படிக்கிறது; எனவே இதை வலை சர்வரிலிருந்து (எ.கா. GitHub Pages) திறக்கவும், நேரடியாக கணினியிலிருந்து அல்ல.",
+lm_textsize:"எழுத்து அளவு", lm_smaller:"சிறிய எழுத்து", lm_larger:"பெரிய எழுத்து", dual_title:"ஒவ்வொரு வரிக்கும் கீழே இன்னொரு எழுத்தைக் காட்டு", dual:"⇄ இரட்டை",
+print_title:"வரிகளை அச்சிடு", copy:"நகலெடு", close:"✕ மூடு", tabs_aria:"வரிகளின் எழுத்து", body_aria:"வரிகள்",
+footer:`இது அதிகாரப்பூர்வமற்ற பட்டியல் — ${A_YT}Daasoham YouTube சேனலில்</a> பொதுவாகக் கிடைக்கும் தகவல்கள்
+  (தலைப்பு, இயற்றியவர், பாடகர், விவரத்தில் உள்ள வரிகள், பதிவேற்றிய தேதி, பார்வைகள்).
+  <br>வரிகள் வீடியோக்களின் விவரத்தில் உள்ளபடியே காட்டப்படுகின்றன. இங்கு எதுவும் கேட்டு எழுதப்படவில்லை.
+  <br>தரவுக் கோப்புகள்: ${A_RAW}raw.csv</a> (YouTube இலிருந்து சேகரித்தது),
+  ${A_CSV}processed.csv</a> (சுத்தம் செய்தது, இந்தப் பக்கம் இதையே பயன்படுத்துகிறது).
+  <br><br>தவறு தெரிகிறதா — இயற்றியவர், தொடர் அல்லது தேதி? ${A_ISSUE}திருத்தத்தைத் தெரிவிக்கவும்</a>.`,
+mtnote:"இந்தப் பக்கத்தின் தமிழ் உரை இயந்திரம் மூலம் மொழிபெயர்க்கப்பட்டது. தவறு தெரிந்தால் {link}.", mtlink:"எங்களுக்குத் தெரிவியுங்கள்",
+note:"பாடல் தலைப்புகளும் வரிகளும் எழுதப்பட்ட மொழியிலேயே இருக்கும்.",
+mon:"ஜன,பிப்,மார்,ஏப்,மே,ஜூன்,ஜூலை,ஆக,செப்,அக்,நவ,டிச",
+browse:"பாருங்கள்:", fav:"★ பிடித்தவை ({n})", recent:"🕘 சமீபத்தில் பார்த்தவை ({n})", surprise:"🎲 ஏதாவது ஒரு பாடல்", stats:"📊 புள்ளிவிவரம்", series_label:"வரிசையாகப் பாருங்கள்:",
+fav_none:"இன்னும் எந்தப் பாடலும் சேமிக்கப்படவில்லை. இங்கே சேமிக்க எந்தப் பாடலிலும் ☆ தொடுங்கள் — இது இந்தச் சாதனத்திலேயே இருக்கும்.",
+no_match:"இந்த வடிகட்டிகளுக்குப் பொருந்தும் பாடல்கள் இல்லை.",
+result:"{m} பாடல்களில் {n}", series_res:"{s} · {n} பாகங்கள், பழையவை முதலில்",
+play_series_all:"▶ {n} அனைத்தையும் வரிசையாக இயக்கு", play_series_range:"▶ {n} இல் {a}–{b} வரிசையாக இயக்கு",
+play_fav:"▶ எனக்குப் பிடித்தவற்றை இயக்கு ({n})", play_all:"▶ {n} அனைத்தையும் YouTube இல் இயக்கு",
+play_fav_first:"▶ முதல் {c} பிடித்தவற்றை இயக்கு", play_fav_next:"▶ அடுத்த {c} பிடித்தவற்றை இயக்கு",
+play_first:"▶ முதல் {c} YouTube இல் இயக்கு", play_next:"▶ அடுத்த {c} YouTube இல் இயக்கு",
+composer_title:"இந்த இயற்றியவரின் மேலும் பாடல்கள்", music:"இசை: {x}", views:"{v} பார்வைகள்",
+subs_cc:"வரிகள் வீடியோவின் வசனங்களில் (CC) உள்ளன.",
+rm_fav:"பிடித்தவற்றிலிருந்து நீக்கு", save_fav:"பிடித்தவற்றில் சேமி", saved:"★ சேமித்தது", save:"☆ சேமி",
+pdf_open:"வரிகள் PDF ஐத் திற (புதிய தாவலில்)", new:"✨ புதியது", watch:"▶ பார்", lyrics:"📖 வரிகள்", share:"🔗 பகிர்",
+share_title:"இந்தப் பாடலின் இணைப்பை நகலெடு", copied_link:"இணைப்பு நகலெடுக்கப்பட்டது ✓", copied:"நகலெடுக்கப்பட்டது ✓",
+sotd:"🪔 இன்றைய பாடல்",
+st_lang:"மொழி வாரியாக", st_year:"ஆண்டு வாரியாக", st_coll:"தொகுப்பு", st_total:"மொத்தப் பாடல்கள்", st_wl:"வரிகள் உள்ளவை", st_comps:"இயற்றியவர்கள்",
+k_composer:"இயற்றியவர்", k_singer:"பாடகர்", k_song:"பாடல்",
+nolyr:"இந்தப் பாடலின் வரிகள் அதன் விவரத்தில் எழுதப்படவில்லை. ", watch_yt:"▶ YouTube இல் பார்",
+nolyr_subs:" — அவை வீடியோவின் வசனங்களில் தெரியும்.", nolyr_end:".",
+auto:"தானியங்கி",
+xlit_note:"⚠ இயந்திர எழுத்துப்பெயர்ப்பு — {s} இலிருந்து எழுத்துகள் தானாக மாற்றப்பட்டுள்ளன, <b>மனிதர்கள் சரிபார்க்கவில்லை</b>, எனவே தவறுகள் இருக்கலாம்{x}.",
+tamil_extra:"; தமிழில் சில ஒலிகளை (kha/ga/gha) தனித்தனியாகக் காட்ட முடியாது",
+converting:"மாற்றப்படுகிறது…", no_src:"மாற்றுவதற்கு மூல வரிகள் இல்லை.", no_conv:"இந்தப் பாடலை மாற்ற முடியவில்லை.", nothing:"காட்ட எதுவும் இல்லை.",
+dual_note:"இரட்டை எழுத்துக் காட்சி — ஒவ்வொரு வரிக்கும் கீழே {s} (இயந்திரம் செய்தது, மனிதர்கள் சரிபார்க்கவில்லை).",
+more_by:"{x} படைப்புகள்", more_in:"மேலும் {x} பாடல்கள்",
+conv_fail:"மாற்றியை ஏற்ற முடியவில்லை — நீங்கள் இணையம் இல்லாமல் இருக்கலாம், இது இன்னும் சேமிக்கப்படவில்லை."
+},
+hi:{
+h1:"Daasoham — गीतों की सूची",
+intro:`${A_YT}Daasoham YouTube चैनल</a> के सभी गीत खोजें और देखें: हरिदासों के कन्नड़ देवरनाम, संस्कृत स्तोत्र और क्रमवार पाठ।`,
+loading_catalog:"सूची लोड हो रही है…",
+counts:"{n} गीत · {w} में बोल उपलब्ध · ताज़ा अपलोड {d}",
+ph_search:"गीत, रचयिता, गायक या बोल की कोई पंक्ति खोजें…", aria_search:"गीत खोजें",
+mt_filters:"⚙ फ़िल्टर और क्रम", mt_discover:"✨ और देखें",
+f_lang:"भाषा के अनुसार फ़िल्टर", f_comp:"रचयिता के अनुसार फ़िल्टर", f_script:"बोल की लिपि के अनुसार फ़िल्टर", f_type:"वीडियो या शॉर्ट के अनुसार फ़िल्टर", f_sort:"गीतों का क्रम",
+all_lang:"सभी भाषाएँ", all_comp:"सभी रचयिता",
+s_any:"कोई भी बोल", s_has:"बोल उपलब्ध (किसी भी लिपि में)", s_pdf:"बोल की PDF उपलब्ध", s_kn:"कन्नड़ में बोल", s_dv:"देवनागरी में बोल",
+s_te:"तेलुगु में बोल", s_ta:"तमिल में बोल", s_ml:"मलयालम में बोल", s_en:"रोमन (अंग्रेज़ी अक्षर) में बोल",
+t_all:"वीडियो और शॉर्ट्स", t_video:"केवल वीडियो", t_short:"केवल शॉर्ट्स",
+o_views:"सबसे ज़्यादा देखे गए", o_likes:"सबसे ज़्यादा पसंद किए गए", o_newest:"नए पहले", o_oldest:"पुराने पहले", o_longest:"लंबे पहले", o_shortest:"छोटे पहले", o_title:"नाम के क्रम में (A–Z)",
+hl:"बोल उपलब्ध ✕", hl_title:"केवल वे गीत दिख रहे हैं जिनके बोल लिखे हैं — सभी गीत देखने के लिए दबाएँ", clear:"✕ फ़िल्टर हटाएँ",
+loading_songs:"गीत लोड हो रहे हैं…",
+err_load:"सूची लोड नहीं हो सकी ({e}).<br>यह पेज <code>data/processed.csv</code> पढ़ता है, इसलिए इसे वेब सर्वर (जैसे GitHub Pages) से खोलें, सीधे डिस्क से नहीं।",
+lm_textsize:"अक्षरों का आकार", lm_smaller:"छोटे अक्षर", lm_larger:"बड़े अक्षर", dual_title:"हर पंक्ति के नीचे दूसरी लिपि दिखाएँ", dual:"⇄ दो लिपि",
+print_title:"बोल प्रिंट करें", copy:"कॉपी करें", close:"✕ बंद करें", tabs_aria:"बोल की लिपि", body_aria:"बोल",
+footer:`यह एक अनौपचारिक सूची है — ${A_YT}Daasoham YouTube चैनल</a> की सार्वजनिक जानकारी
+  (शीर्षक, रचयिता, गायक, विवरण में दिए बोल, अपलोड की तारीख और व्यूज़)।
+  <br>बोल वैसे ही दिखाए गए हैं जैसे वीडियो के विवरण में हैं। यहाँ कुछ भी सुनकर नहीं लिखा गया है।
+  <br>डेटा फ़ाइलें: ${A_RAW}raw.csv</a> (YouTube से इकट्ठा की गई) और
+  ${A_CSV}processed.csv</a> (साफ़ की गई, यह पेज इसी का उपयोग करता है)।
+  <br><br>कोई गलती दिखी — गलत रचयिता, शृंखला या तारीख? ${A_ISSUE}सुधार बताएँ</a>।`,
+mtnote:"इस पेज का हिन्दी पाठ मशीन से अनुवादित है। गलती दिखे तो {link}।", mtlink:"हमें बताइए",
+note:"गीतों के नाम और बोल उसी भाषा में रहते हैं जिसमें वे लिखे गए हैं।",
+mon:"जन॰,फ़र॰,मार्च,अप्रै॰,मई,जून,जुल॰,अग॰,सित॰,अक्टू॰,नव॰,दिस॰",
+browse:"देखें:", fav:"★ पसंदीदा ({n})", recent:"🕘 हाल में देखे ({n})", surprise:"🎲 कोई भी गीत", stats:"📊 आँकड़े", series_label:"क्रम से देखें:",
+fav_none:"अभी कोई गीत चुना नहीं गया है। यहाँ सहेजने के लिए किसी भी गीत पर ☆ दबाएँ — यह इसी डिवाइस पर रहेगा।",
+no_match:"इन फ़िल्टरों से कोई गीत नहीं मिला।",
+result:"{m} में से {n} गीत", series_res:"{s} · {n} भाग, पुराने पहले",
+play_series_all:"▶ सभी {n} क्रम से चलाएँ", play_series_range:"▶ {n} में से {a}–{b} क्रम से चलाएँ",
+play_fav:"▶ मेरे पसंदीदा चलाएँ ({n})", play_all:"▶ सभी {n} YouTube पर चलाएँ",
+play_fav_first:"▶ पहले {c} पसंदीदा चलाएँ", play_fav_next:"▶ अगले {c} पसंदीदा चलाएँ",
+play_first:"▶ पहले {c} YouTube पर चलाएँ", play_next:"▶ अगले {c} YouTube पर चलाएँ",
+composer_title:"इस रचयिता के और गीत", music:"संगीत: {x}", views:"{v} व्यूज़",
+subs_cc:"बोल वीडियो के सबटाइटल (CC) में हैं।",
+rm_fav:"पसंदीदा से हटाएँ", save_fav:"पसंदीदा में सहेजें", saved:"★ सहेजा गया", save:"☆ सहेजें",
+pdf_open:"बोल की PDF खोलें (नए टैब में)", new:"✨ नया", watch:"▶ देखें", lyrics:"📖 बोल", share:"🔗 शेयर करें",
+share_title:"इस गीत का लिंक कॉपी करें", copied_link:"लिंक कॉपी हुआ ✓", copied:"कॉपी हुआ ✓",
+sotd:"🪔 आज का गीत",
+st_lang:"भाषा के अनुसार", st_year:"वर्ष के अनुसार", st_coll:"संग्रह", st_total:"कुल गीत", st_wl:"बोल वाले", st_comps:"रचयिता",
+k_composer:"रचयिता", k_singer:"गायक", k_song:"गीत",
+nolyr:"इस गीत के बोल इसके विवरण में लिखे नहीं हैं। ", watch_yt:"▶ YouTube पर देखें",
+nolyr_subs:" — वे वीडियो के सबटाइटल में दिखते हैं।", nolyr_end:"",
+auto:"ऑटो",
+xlit_note:"⚠ मशीन से लिप्यंतरण — अक्षर {s} से अपने-आप बदले गए हैं, <b>किसी इंसान ने जाँचा नहीं है</b>, इसलिए गलतियाँ हो सकती हैं{x}।",
+tamil_extra:"; तमिल में कुछ ध्वनियाँ (kha/ga/gha) अलग-अलग नहीं दिखाई जा सकतीं",
+converting:"बदला जा रहा है…", no_src:"बदलने के लिए मूल बोल नहीं हैं।", no_conv:"इस गीत को बदला नहीं जा सका।", nothing:"दिखाने के लिए कुछ नहीं है।",
+dual_note:"दो लिपि दृश्य — हर पंक्ति के नीचे {s} (मशीन से बना, किसी इंसान ने जाँचा नहीं है)।",
+more_by:"{x} की और रचनाएँ", more_in:"और {x} गीत",
+conv_fail:"कनवर्टर लोड नहीं हो सका — हो सकता है आप ऑफ़लाइन हों और यह अभी सहेजा नहीं गया है।"
+}};
+let CUR_LANG="en";
+function langNow(){ try{ if(window.M16Settings) return M16Settings.lang()||"en"; }catch(e){} return "en"; }
+function t(key,vars){
+  const d=STR[CUR_LANG]||STR.en; let s=d[key]; if(s==null) s=STR.en[key]; if(s==null) return key;
+  return vars?s.replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:m):s;
 }
-function toggleTheme(){
-  const next={auto:"light",light:"dark",dark:"auto"}[themePref()];
-  try{ localStorage.setItem(THEME_KEY,next); }catch(e){}
-  applyTheme(next);
+function applyStrings(){
+  CUR_LANG=langNow(); document.documentElement.lang=CUR_LANG;
+  document.querySelectorAll("[data-i18n]").forEach(e=>{ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(e=>{ e.innerHTML=t(e.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(e=>{ e.setAttribute("placeholder",t(e.dataset.i18nPlaceholder)); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>{ e.setAttribute("aria-label",t(e.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-title]").forEach(e=>{ e.setAttribute("title",t(e.dataset.i18nTitle)); });
+  const mn=el("mtnote");
+  if(mn){ if(CUR_LANG==="en"){ mn.hidden=true; mn.innerHTML=""; }
+    else { mn.hidden=false; mn.innerHTML=t("mtnote",{link:A_TR+t("mtlink")+"</a>"}); } }
 }
-(function(){ const b=el("themeToggle"); if(b) b.addEventListener("click",toggleTheme);
-  applyTheme(themePref());
-  if(darkMQ){ const f=()=>{ if(themePref()==="auto") applyTheme("auto"); };
-    darkMQ.addEventListener?darkMQ.addEventListener("change",f):darkMQ.addListener(f); } })();
+
+// Re-draw everything that depends on the language once the catalogue is loaded.
+function refreshLang(){
+  applyStrings();
+  if(!DATA.length){ if(LOAD_ERR) showLoadErr(); else el("counts").textContent=t("loading_catalog"); return; }
+  setCounts(); buildDiscover(); buildSeriesRow(); buildStats(); buildSOTD(); updateFavUI(); render();
+  if(el("lyrModal").classList.contains("open") && _curD){
+    const a=el("lmTabs").querySelector(".lm-tab.active"), col=a&&a.dataset.col;
+    showLyrics(_curD);
+    if(col){ const b=el("lmTabs").querySelector('.lm-tab[data-col="'+col+'"]'); if(b) b.click(); }
+  }
+}
+let LOAD_ERR=null, COUNTS=null;
+function setCounts(){ if(COUNTS) el("counts").textContent=t("counts",{n:COUNTS.total,w:COUNTS.withLyr,d:COUNTS.latest}); }
+function showLoadErr(){ el("status").innerHTML=t("err_load",{e:esc(LOAD_ERR)}); }
+(function(){
+  if(window.M16Settings){
+    try{ M16Settings.init({ mount:el("m16Mount"), legacy:{theme:"daasoham_theme"},
+      onLang:()=>refreshLang(), note:{en:STR.en.note,kn:STR.kn.note,te:STR.te.note,ta:STR.ta.note,hi:STR.hi.note} }); }catch(e){}
+  }
+  applyStrings();
+  if(CUR_LANG!=="en") el("counts").textContent=t("loading_catalog");
+})();
 
 // "New" badge: songs first seen in the last 30 days (uses the first_seen column).
 const NEW_CUTOFF=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
@@ -460,9 +752,9 @@ function toggleFav(e){
   if(FAVS.has(id)) FAVS.delete(id); else FAVS.add(id);
   saveFavs();
   const on=FAVS.has(id);
-  e.target.classList.toggle("on",on); e.target.textContent=on?"★ Saved":"☆ Save";
+  e.target.classList.toggle("on",on); e.target.textContent=on?t("saved"):t("save");
   e.target.setAttribute("aria-pressed",on?"true":"false");
-  const favLabel=on?"Remove from favourites":"Save to favourites";
+  const favLabel=on?t("rm_fav"):t("save_fav");
   e.target.title=favLabel; e.target.setAttribute("aria-label",favLabel);
   updateFavUI();
   if(favOnly && !on) render();   // leaving the favourites view: drop the card
@@ -496,9 +788,7 @@ fetch("data/processed.csv").then(r=>{
   }).filter(o=>o.on_channel!=="no");
   loadFavs(); loadRecent(); loadLyrScale(); buildFilters(); buildDiscover(); buildSeries(); buildSeriesRow(); buildStats(); buildSOTD(); updateFavUI(); applyURL(); render(); openSharedSong();
 }).catch(e=>{
-  el("status").innerHTML="Could not load the catalog ("+esc(e.message)+").<br>"+
-    "This page reads <code>data/processed.csv</code>, so open it from a web server "+
-    "(for example GitHub Pages), not straight off disk.";
+  LOAD_ERR=e.message; showLoadErr();
 });
 
 function buildFilters(){
@@ -511,7 +801,7 @@ function buildFilters(){
   });
   const total=DATA.length, withLyr=DATA.filter(hasAnyLyrics).length;
   const latest=DATA.map(d=>d.upload_date).filter(Boolean).sort().pop()||"";
-  el("counts").textContent=total+" songs · "+withLyr+" with lyrics · latest upload "+latest;
+  COUNTS={total,withLyr,latest}; setCounts();
   ["lang","composer","script","type","sort"].forEach(id=>
     el(id).addEventListener("change",render));
   buildSuggestIndex();
@@ -691,12 +981,12 @@ function buildDiscover(){
   DATA.forEach(d=>{ if(d.composer) comp[d.composer]=(comp[d.composer]||0)+1; });
   const top=Object.keys(comp).sort((a,b)=>comp[b]-comp[a]).slice(0,8);
   const box=el("discover");
-  box.innerHTML='<span class="dlabel">Browse:</span>'+
-    '<button class="pick fav-pick" type="button" id="favPick" aria-pressed="false">★ Favourites (<span id="favCount">0</span>)</button>'+
-    '<button class="pick" type="button" id="recentPick" hidden>🕘 Recently viewed (<span id="recentCount">0</span>)</button>'+
+  box.innerHTML='<span class="dlabel">'+t("browse")+'</span>'+
+    '<button class="pick fav-pick" type="button" id="favPick" aria-pressed="false">'+t("fav",{n:'<span id="favCount">0</span>'})+'</button>'+
+    '<button class="pick" type="button" id="recentPick" hidden>'+t("recent",{n:'<span id="recentCount">0</span>'})+'</button>'+
     top.map(c=>'<button class="pick" type="button" data-c="'+esc(c)+'">'+esc(c.split(" (")[0])+'</button>').join("")+
-    '<button class="pick surprise" type="button" id="surprise">🎲 Surprise me</button>'+
-    '<button class="pick" type="button" id="statsChip">📊 Stats</button>';
+    '<button class="pick surprise" type="button" id="surprise">'+t("surprise")+'</button>'+
+    '<button class="pick" type="button" id="statsChip">'+t("stats")+'</button>';
   el("statsChip").addEventListener("click",()=>{ el("statsPanel").hidden=!el("statsPanel").hidden; });
   el("favPick").addEventListener("click",()=>{
     favOnly=!favOnly; if(favOnly){ recentOnly=false; seriesOnly=""; } updateFavUI(); render(); window.scrollTo({top:0,behavior:"smooth"});
@@ -724,11 +1014,11 @@ function buildSOTD(){
   const list=DATA.filter(hasAnyLyrics), pool=list.length?list:DATA; if(!pool.length) return;
   const d=pool[hashStr(new Date().toISOString().slice(0,10))%pool.length];
   const box=el("sotd");
-  box.innerHTML='<span class="sotd-label">🪔 Song of the day</span>'+
+  box.innerHTML='<span class="sotd-label">'+t("sotd")+'</span>'+
     '<img class="sotd-thumb" loading="lazy" src="https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg" alt="">'+
     '<div class="sotd-info"><span class="t">'+esc(d.title)+'</span>'+(d.composer?'<span class="c">'+esc(d.composer)+'</span>':'')+'</div>'+
-    '<button class="btn" type="button" id="sotdOpen">📖 Lyrics</button>'+
-    '<a class="btn" target="_blank" rel="noopener" href="'+esc(d.url)+'">▶ Watch</a>';
+    '<button class="btn" type="button" id="sotdOpen">'+t("lyrics")+'</button>'+
+    '<a class="btn" target="_blank" rel="noopener" href="'+esc(d.url)+'">'+t("watch")+'</a>';
   const open=()=>showLyrics(d);
   el("sotdOpen").addEventListener("click",open);
   box.querySelector(".sotd-thumb").addEventListener("click",open);
@@ -749,7 +1039,7 @@ function buildSeriesRow(){
   const box=el("seriesRow"); if(!box) return;
   const names=Object.keys(SERIES).sort((a,b)=>SERIES[b].length-SERIES[a].length);
   if(!names.length){ box.innerHTML=""; return; }
-  box.innerHTML='<span class="dlabel">Watch in order:</span>'+
+  box.innerHTML='<span class="dlabel">'+t("series_label")+'</span>'+
     names.map(n=>'<button class="pick" type="button" data-series="'+esc(n)+'">'+esc(n)+' ('+SERIES[n].length+')</button>').join("");
   box.querySelectorAll(".pick[data-series]").forEach(btn=>btn.addEventListener("click",()=>{
     const on = seriesOnly!==btn.dataset.series;
@@ -769,12 +1059,12 @@ function buildStats(){
   const year=rows(Object.entries(byYear).sort((a,b)=>b[0].localeCompare(a[0])));
   const nc=new Set(DATA.filter(d=>d.composer).map(d=>d.composer)).size;
   el("statsPanel").innerHTML='<div class="cols">'+
-    '<div><h4>By language</h4>'+lang+'</div>'+
-    '<div><h4>By year</h4>'+year+'</div>'+
-    '<div><h4>Collection</h4>'+
-      '<div class="srow"><span>Total songs</span><b>'+DATA.length+'</b></div>'+
-      '<div class="srow"><span>With lyrics</span><b>'+DATA.filter(hasAnyLyrics).length+'</b></div>'+
-      '<div class="srow"><span>Composers</span><b>'+nc+'</b></div></div>'+
+    '<div><h4>'+t("st_lang")+'</h4>'+lang+'</div>'+
+    '<div><h4>'+t("st_year")+'</h4>'+year+'</div>'+
+    '<div><h4>'+t("st_coll")+'</h4>'+
+      '<div class="srow"><span>'+t("st_total")+'</span><b>'+DATA.length+'</b></div>'+
+      '<div class="srow"><span>'+t("st_wl")+'</span><b>'+DATA.filter(hasAnyLyrics).length+'</b></div>'+
+      '<div class="srow"><span>'+t("st_comps")+'</span><b>'+nc+'</b></div></div>'+
     '</div>';
 }
 
@@ -808,7 +1098,7 @@ function showSuggest(){
   const top=scored.slice(0,8).map(x=>x[1]);
   if(!top.length){ box.classList.remove("open"); box.innerHTML=""; return; }
   box.innerHTML=top.map((s,i)=>'<li role="option" data-term="'+esc(s.term)+'"'+(i===0?' class="active"':'')+'>'+
-    '<span>'+esc(s.label)+'</span><span class="kind">'+s.kind+(s.count?' · '+s.count:'')+'</span></li>').join("");
+    '<span>'+esc(s.label)+'</span><span class="kind">'+t("k_"+s.kind)+(s.count?' · '+s.count:'')+'</span></li>').join("");
   box.classList.add("open"); activeIdx=0;
   box.querySelectorAll("li").forEach(li=>li.addEventListener("mousedown",e=>{e.preventDefault();pickSuggest(li.dataset.term);}));
 }
@@ -860,7 +1150,7 @@ function render(){
   if(recentOnly) out.sort((a,b)=>RECENT.indexOf(a.video_id)-RECENT.indexOf(b.video_id));  // newest-viewed first
   if(seriesOnly) out.sort((a,b)=>(a.upload_date||"").localeCompare(b.upload_date||""));   // watch in order
   el("status").style.display="none";
-  el("resultline").textContent = seriesOnly ? (seriesOnly+" · "+out.length+" parts, oldest first") : (out.length+" of "+DATA.length+" songs");
+  el("resultline").textContent = seriesOnly ? t("series_res",{s:seriesOnly,n:out.length}) : t("result",{n:out.length,m:DATA.length});
   playOffset=0;
   const pa=el("playAll");
   if(out.length){ pa.hidden=false; pa.textContent=playLabel(out.length); }
@@ -871,8 +1161,8 @@ function render(){
   const cards=el("cards");
   if(!out.length){
     cards.innerHTML = favOnly
-      ? '<li class="empty">No starred songs yet. Tap the ☆ on any song to save it here — it stays on this device.</li>'
-      : '<li class="empty">No songs match these filters.</li>';
+      ? '<li class="empty">'+t("fav_none")+'</li>'
+      : '<li class="empty">'+t("no_match")+'</li>';
     currentOut=[]; rendered=0; return; }
   cards.innerHTML=""; currentOut=out; rendered=0; renderMore();
 }
@@ -901,18 +1191,18 @@ function cardHTML(d){
     .filter(name=>name!==d.song_language)   // don't repeat the language name (the green chip already shows it)
     .map(name=>'<span class="chip">'+esc(name)+'</span>').join("");
   const metaBits=[];
-  if(d.composer) metaBits.push('<b class="flink" data-f="composer" data-v="'+esc(d.composer)+'" title="More by this composer">'+esc(d.composer)+'</b>');
-  if(d.music_by && d.music_by!==d.singer && d.music_by!==d.composer) metaBits.push('<span class="mus">music: '+esc(d.music_by)+'</span>');
+  if(d.composer) metaBits.push('<b class="flink" data-f="composer" data-v="'+esc(d.composer)+'" title="'+t("composer_title")+'">'+esc(d.composer)+'</b>');
+  if(d.music_by && d.music_by!==d.singer && d.music_by!==d.composer) metaBits.push('<span class="mus">'+t("music",{x:esc(d.music_by)})+'</span>');
   if(d.upload_date) metaBits.push(esc(fmtDate(d.upload_date)));
-  metaBits.push(fmtViews(d.views)+" views");
-  const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">📖 Lyrics</button>':'';
+  metaBits.push(t("views",{v:fmtViews(d.views)}));
+  const lyricsBtn=scripts.length?'<button class="btn lyr" type="button">'+t("lyrics")+'</button>':'';
   const lyricsBox=(!scripts.length && d.lyrics_in_subtitles==="yes")
-    ? '<div class="meta" style="margin-top:2px">Lyrics shown in the video subtitles (CC).</div>' : '';
+    ? '<div class="meta" style="margin-top:2px">'+t("subs_cc")+'</div>' : '';
   const thumb='https://i.ytimg.com/vi/'+encodeURIComponent(d.video_id)+'/mqdefault.jpg';
   const fav=FAVS.has(d.video_id);
-  const favBtn='<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="'+(fav?"Remove from favourites":"Save to favourites")+'" aria-label="'+(fav?"Remove from favourites":"Save to favourites")+'">'+(fav?"★ Saved":"☆ Save")+'</button>';
-  const pdfBtn=d.lyrics_pdf_link?'<a class="btn pdf-dl" href="'+esc(d.lyrics_pdf_link.split(/\s+/)[0])+'" target="_blank" rel="noopener" title="Open the lyrics PDF (opens in a new tab)">📄 PDF</a>':'';
-  const newBadge=isNew(d)?'<span class="newbadge">✨ New</span>':'';
+  const favBtn='<button class="fav'+(fav?" on":"")+'" type="button" aria-pressed="'+(fav?"true":"false")+'" title="'+(fav?t("rm_fav"):t("save_fav"))+'" aria-label="'+(fav?t("rm_fav"):t("save_fav"))+'">'+(fav?t("saved"):t("save"))+'</button>';
+  const pdfBtn=d.lyrics_pdf_link?'<a class="btn pdf-dl" href="'+esc(d.lyrics_pdf_link.split(/\s+/)[0])+'" target="_blank" rel="noopener" title="'+t("pdf_open")+'">📄 PDF</a>':'';
+  const newBadge=isNew(d)?'<span class="newbadge">'+t("new")+'</span>':'';
   return '<li class="card" data-id="'+esc(d.video_id)+'">'+
     newBadge+
     '<a class="thumb" href="'+esc(d.url)+'" target="_blank" rel="noopener">'+
@@ -923,8 +1213,8 @@ function cardHTML(d){
       '<div class="meta">'+metaBits.join(" · ")+'</div>'+
       '<div class="chips">'+langChip+scriptChips+'</div>'+
       '<div class="spacer"></div>'+
-      '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch</a>'+lyricsBtn+
-        '<button class="btn share" type="button" title="Copy a link to this song">🔗 Share</button>'+favBtn+pdfBtn+'</div>'+
+      '<div class="actions"><a class="watch" href="'+esc(d.url)+'" target="_blank" rel="noopener">'+t("watch")+'</a>'+lyricsBtn+
+        '<button class="btn share" type="button" title="'+t("share_title")+'">'+t("share")+'</button>'+favBtn+pdfBtn+'</div>'+
       lyricsBox+
     '</div></li>';
 }
@@ -933,10 +1223,10 @@ function cardHTML(d){
 // click plays the next 50 and the button advances (wraps at the end).
 let playOffset=0;
 function playLabel(n){
-  if(seriesOnly) return n<=50 ? "▶ Play all "+n+" in order" : "▶ Play "+(playOffset+1)+"–"+Math.min(playOffset+50,n)+" of "+n+" in order";
-  if(n<=50) return favOnly ? "▶ Play my favourites ("+n+")" : "▶ Play all "+n+" on YouTube";
-  const a=playOffset+1, b=Math.min(playOffset+50,n), cnt=b-a+1, word=playOffset===0?"first":"next";
-  return favOnly ? "▶ Play "+word+" "+cnt+" favourites" : "▶ Play "+word+" "+cnt+" on YouTube";
+  if(seriesOnly) return n<=50 ? t("play_series_all",{n}) : t("play_series_range",{a:playOffset+1,b:Math.min(playOffset+50,n),n});
+  if(n<=50) return favOnly ? t("play_fav",{n}) : t("play_all",{n});
+  const a=playOffset+1, b=Math.min(playOffset+50,n), cnt=b-a+1, first=playOffset===0;
+  return favOnly ? t(first?"play_fav_first":"play_fav_next",{c:cnt}) : t(first?"play_first":"play_next",{c:cnt});
 }
 function playAll(){
   const ids=currentOut.slice(playOffset, playOffset+50).map(d=>d.video_id).filter(Boolean);
@@ -980,7 +1270,7 @@ function showLyrics(d){
     // native (typed) tabs first, then an "auto" tab for each target script not typed
     const defs=[...native, ...SCRIPT_COLS.filter(([c])=>!d[c]&&TARGET_COLS.has(c))];
     tabs.innerHTML=defs.map(([c,label])=>{ const conv=!d[c];
-      return '<button class="lm-tab'+(conv?" conv":" native")+'" type="button" role="tab" aria-selected="false" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">auto</span>':'')+'</button>'; }).join("");
+      return '<button class="lm-tab'+(conv?" conv":" native")+'" type="button" role="tab" aria-selected="false" data-col="'+c+'" data-conv="'+(conv?"1":"0")+'">'+esc(label)+(conv?'<span class="convtag">'+t("auto")+'</span>':'')+'</button>'; }).join("");
     tabs.querySelectorAll(".lm-tab").forEach(t=>t.addEventListener("click",()=>setLyrTab(d,t)));
     const qToks=queryTokens(el("q").value);
     let initial=tabs.querySelector('.lm-tab[data-conv="0"]')||tabs.querySelector(".lm-tab");
@@ -988,9 +1278,9 @@ function showLyrics(d){
     setLyrTab(d, initial);
   } else {
     copy.style.display="none"; tabs.style.display="none"; tabs.innerHTML="";
-    body.innerHTML='The words for this song are not written out in its description. '+
-      '<a href="'+esc(d.url)+'" target="_blank" rel="noopener">▶ Watch it on YouTube</a>'+
-      (d.lyrics_in_subtitles==="yes"?' — they appear in the video’s subtitles.':'.');
+    body.innerHTML=t("nolyr")+
+      '<a href="'+esc(d.url)+'" target="_blank" rel="noopener">'+t("watch_yt")+'</a>'+
+      (d.lyrics_in_subtitles==="yes"?t("nolyr_subs"):t("nolyr_end"));
     body.scrollTop=0;
   }
   const pdf=el("lmPdf");
@@ -1013,29 +1303,28 @@ function setLyrTab(d,btn){
   const body=el("lmBody");
   if(!conv){ emitBody(d, col, d[col]||"", ""); return; }
   const src=xlitSource(d);
-  if(!src){ body.textContent="No source lyrics to convert from."; return; }
-  const note='<div class="xnote">⚠ Machine transliteration — letters converted automatically from '+SRCNAME[src[1]]+', <b>not human-verified</b>, so expect mistakes'+
-    (XLIT[col]==="tamil"?"; Tamil especially cannot show some sounds (kha/ga/gha) distinctly":"")+'.</div>';
-  body.innerHTML=note+'<div class="xbusy">Converting…</div>'; body.scrollTop=0;
+  if(!src){ body.textContent=t("no_src"); return; }
+  const note='<div class="xnote">'+t("xlit_note",{s:SRCNAME[src[1]],x:XLIT[col]==="tamil"?t("tamil_extra"):""})+'</div>';
+  body.innerHTML=note+'<div class="xbusy">'+t("converting")+'</div>'; body.scrollTop=0;
   loadSanscript().then(S=>{
     const act=el("lmTabs").querySelector(".lm-tab.active");
     if(!act || act.dataset.col!==col) return;   // user switched tabs while it loaded
     let out=""; try{ out=S.t(src[0], src[1], XLIT[col]); }catch(e){}
     emitBody(d, col, out, note);
-  }).catch(()=>{ body.innerHTML='<div class="xnote">Could not load the converter — you may be offline and it is not cached yet.</div>'; });
+  }).catch(()=>{ body.innerHTML='<div class="xnote">'+t("conv_fail")+'</div>'; });
 }
 // Render the body for the active tab: one script, or (dual mode) a second
 // script under each line. notePrefix carries the converted-tab warning.
 function emitBody(d, col, text, notePrefix){
   const body=el("lmBody");
   if(!dualMode){
-    if(notePrefix){ body.innerHTML=notePrefix+(text?'<div class="xtext">'+esc(text)+'</div>':'<div>Could not convert this song.</div>'); body.scrollTop=0; }
+    if(notePrefix){ body.innerHTML=notePrefix+(text?'<div class="xtext">'+esc(text)+'</div>':'<div>'+t("no_conv")+'</div>'); body.scrollTop=0; }
     else renderLyrBody(body, text);
     return;
   }
-  if(!text){ body.innerHTML=(notePrefix||"")+'<div>Nothing to show.</div>'; return; }
+  if(!text){ body.innerHTML=(notePrefix||"")+'<div>'+t("nothing")+'</div>'; return; }
   const primScheme=XLIT[col], secScheme=(primScheme==="iast")?"devanagari":"iast", secName=(secScheme==="iast")?"Roman":"Devanagari";
-  const dnote='<div class="xnote">Dual view — '+secName+' under each line (machine-made, not human-verified).</div>';
+  const dnote='<div class="xnote">'+t("dual_note",{s:secName})+'</div>';
   body.innerHTML=(notePrefix||"")+dnote+'<div class="xbusy">…</div>'; body.scrollTop=0;
   loadSanscript().then(S=>{
     let sec=""; try{ sec=S.t(text, primScheme, secScheme); }catch(e){}
@@ -1048,8 +1337,8 @@ function emitBody(d, col, text, notePrefix){
 function buildRelated(d){
   const box=el("lmRelated"); if(!box) return; box.innerHTML="";
   let pool=[], label="";
-  if(d.composer){ pool=DATA.filter(x=>x.composer===d.composer&&x.video_id!==d.video_id); label="More by "+esc(d.composer); }
-  if(pool.length<2 && d.song_language && d.song_language!=="Unknown"){ pool=DATA.filter(x=>x.song_language===d.song_language&&x.video_id!==d.video_id); label="More in "+esc(d.song_language); }
+  if(d.composer){ pool=DATA.filter(x=>x.composer===d.composer&&x.video_id!==d.video_id); label=t("more_by",{x:esc(d.composer)}); }
+  if(pool.length<2 && d.song_language && d.song_language!=="Unknown"){ pool=DATA.filter(x=>x.song_language===d.song_language&&x.video_id!==d.video_id); label=t("more_in",{x:esc(d.song_language)}); }
   if(!pool.length) return;
   pool=pool.filter(hasAnyLyrics).concat(pool.filter(x=>!hasAnyLyrics(x)));
   box.innerHTML='<b>'+label+':</b> '+pool.slice(0,5).map(x=>'<a data-id="'+esc(x.video_id)+'">'+esc((x.title||x.song_name||"").split("|")[0].trim())+'</a>').join(" · ");
@@ -1063,7 +1352,7 @@ function shareSong(e){
   const card=e.target.closest(".card"); const id=card&&card.dataset.id; if(!id) return;
   const link=location.origin+location.pathname+"?song="+encodeURIComponent(id);
   const btn=e.target, orig=btn.textContent;
-  const done=()=>{ btn.textContent="Link copied ✓"; setTimeout(()=>{btn.textContent=orig;},1400); };
+  const done=()=>{ btn.textContent=t("copied_link"); setTimeout(()=>{btn.textContent=orig;},1400); };
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(link).then(done).catch(()=>fallbackCopy(link,done));
   } else fallbackCopy(link,done);
@@ -1071,7 +1360,7 @@ function shareSong(e){
 function copyLyrics(){
   const x=el("lmBody").querySelector(".xtext");
   const txt=(x?x.textContent:el("lmBody").textContent)||""; if(!txt) return;
-  const done=()=>{ const b=el("lmCopy"); b.textContent="Copied ✓"; setTimeout(()=>{b.textContent="Copy";},1300); };
+  const done=()=>{ const b=el("lmCopy"); b.textContent=t("copied"); setTimeout(()=>{b.textContent=t("copy");},1300); };
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
   } else fallbackCopy(txt,done);
