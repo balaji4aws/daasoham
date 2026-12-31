@@ -46,6 +46,9 @@
   /* Form controls don't inherit the page font by default — force it so every
      button, input and dropdown uses the same family (e.g. the ★ Save button). */
   button,input,select,textarea{font-family:inherit;}
+  /* Branded keyboard-focus ring in the accent colour (not browser blue); no ring left after a mouse click */
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  :focus:not(:focus-visible){outline:none;}
   header{background:linear-gradient(135deg,#7a1f1f,#b8541f);color:#fff;padding:22px 16px 18px;}
   header .wrap{max-width:1040px;margin:0 auto;position:relative;}
   .theme-toggle{position:absolute;top:0;right:0;background:rgba(255,255,255,.14);color:#fff;
