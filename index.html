@@ -58,7 +58,7 @@
   header p{margin:6px 0 0;color:#ffe9d6;font-size:15px;}
   header p a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
   .counts{margin-top:10px;font-size:14px;color:#ffd9bf;}
-  main{max-width:1040px;margin:0 auto;padding:16px;}
+  main{max-width:1072px;margin:0 auto;padding:16px;}
   .controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);}
 /* Short phones (iPhone SE and similar): the search + filter panel would pin ~60% of the screen, so let it scroll away. */
 @media (max-height:740px) and (max-width:899px){.controls{position:static}}
@@ -240,6 +240,7 @@
     .lm-x{padding:11px 15px;font-size:.92rem;}
     /* trim the header so the search box is reachable sooner */
     header{padding:16px 14px 14px;}
+    main{padding-left:14px;padding-right:14px;}  /* content 14px from each edge, like the banner text */
     header h1{font-size:1.25rem;padding-right:7rem;}
     header p{font-size:14px;}
   }
