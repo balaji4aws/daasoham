@@ -51,9 +51,11 @@
   :focus:not(:focus-visible){outline:none;}
   header{background:linear-gradient(135deg,#7a1f1f,#b8541f);color:#fff;padding:22px 16px 18px;}
   header .wrap{max-width:1040px;margin:0 auto;position:relative;}
-  .theme-toggle{position:absolute;top:0;right:0;background:rgba(255,255,255,.14);color:#fff;
-    border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;}
-  .theme-toggle:hover{background:rgba(255,255,255,.26);}
+  /* Dark glass, same as the Sripad and Reels banners: a white label on light glass is under AA contrast on the gradient */
+  .theme-toggle{position:absolute;top:0;right:0;background:rgba(0,0,0,.25);color:#fff;
+    border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;}
+  header :focus-visible{outline-color:#fff;}
+  .theme-toggle:hover{background:rgba(0,0,0,.36);}
   header h1{margin:0;font-size:1.5rem;line-height:1.25;letter-spacing:.2px;padding-right:5rem;}
   header p{margin:6px 0 0;color:#ffe9d6;font-size:15px;}
   .counts{margin-top:10px;font-size:14px;color:#ffd9bf;}
