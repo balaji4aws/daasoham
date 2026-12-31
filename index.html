@@ -101,7 +101,8 @@
     display:inline-flex;align-items:center;justify-content:center;transition:transform .08s,background .12s;}
   .fav:hover{background:var(--hover);}
   .fav.on{color:#e0a81a;border-color:#e3c788;}
-  .pick.fav-pick{background:var(--panel);color:#bb7d1a;border-color:#e3c788;font-weight:600;}
+  .pick.fav-pick{background:var(--panel);color:#8a5a12;border-color:#e3c788;font-weight:600;}
+  html[data-theme="dark"] .pick.fav-pick{color:#e6c591;}
   .pick.fav-pick:hover{background:var(--hover);}
   .pick.fav-pick.on{background:#ffce45;color:#5a3d06;border-color:#e0ad2a;}
   .thumb{position:relative;aspect-ratio:16/9;background:var(--soft);display:block;}
@@ -257,7 +258,7 @@
   <div class="controls">
     <div class="row">
       <div class="searchbox">
-        <input type="search" id="q" placeholder="Search a song, composer, singer or a lyric line…" autocomplete="off" aria-autocomplete="list">
+        <input type="search" id="q" placeholder="Search a song, composer, singer or a lyric line…" aria-label="Search songs" autocomplete="off" aria-autocomplete="list">
         <ul class="suggest" id="suggest" role="listbox"></ul>
       </div>
     </div>
@@ -266,9 +267,9 @@
       <button class="mtoggle" id="mtDiscover" type="button" aria-expanded="false" aria-controls="discover">✨ Browse &amp; discover</button>
     </div>
     <div class="row filters" id="filtersRow">
-      <select id="lang"><option value="">All languages</option></select>
-      <select id="composer"><option value="">All composers</option></select>
-      <select id="script">
+      <select id="lang" aria-label="Filter by language"><option value="">All languages</option></select>
+      <select id="composer" aria-label="Filter by composer"><option value="">All composers</option></select>
+      <select id="script" aria-label="Filter by lyrics script">
         <option value="">Any lyrics</option>
         <option value="__any" selected>Has lyrics (any script)</option>
         <option value="__pdf">Has a lyrics PDF</option>
@@ -279,12 +280,12 @@
         <option value="lyrics_malayalam">Lyrics in Malayalam</option>
         <option value="lyrics_english">Lyrics in Roman (English letters)</option>
       </select>
-      <select id="type">
+      <select id="type" aria-label="Filter by video or Short">
         <option value="">Videos &amp; Shorts</option>
         <option value="video">Videos only</option>
         <option value="short">Shorts only</option>
       </select>
-      <select id="sort">
+      <select id="sort" aria-label="Sort songs">
         <option value="views">Most viewed</option>
         <option value="likes">Most liked</option>
         <option value="newest">Newest first</option>
