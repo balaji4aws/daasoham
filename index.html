@@ -41,7 +41,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Kannada","Noto Sans Telugu","Noto Sans Tamil","Noto Sans Devanagari",Arial,sans-serif;
     line-height:1.5;}
   /* Form controls don't inherit the page font by default — force it so every
      button, input and dropdown uses the same family (e.g. the ★ Save button). */
@@ -248,6 +248,9 @@
   /* Own dropdown arrow, inset from the edge (the browser's sits tight in the corner); same on Daasoham, Sripad and Reels */
   main .controls select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b5b4e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;}
   html[data-theme="dark"] main .controls select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cbb9a5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+  /* madhwa16 shared look - same on Daasoham, Sripad and Reels: one font stack, 40px controls with 8px corners, field borders at 3:1 contrast */
+  main .controls input[type=search],main .controls select{min-height:40px;border-radius:8px;border-color:#958473;}
+  html[data-theme="dark"] main .controls input[type=search],html[data-theme="dark"] main .controls select{border-color:#75685b;}
 </style>
 </head>
 <body>
