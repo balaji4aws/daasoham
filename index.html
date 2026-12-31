@@ -59,6 +59,8 @@
   .counts{margin-top:10px;font-size:.85rem;color:#ffd9bf;}
   main{max-width:1040px;margin:0 auto;padding:16px;}
   .controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);}
+/* Short phones (iPhone SE and similar): the search + filter panel would pin ~60% of the screen, so let it scroll away. */
+@media (max-height:740px) and (max-width:899px){.controls{position:static}}
   .controls .row{display:flex;flex-wrap:wrap;gap:8px;}
   .controls input[type=search],.controls select{
     padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);
