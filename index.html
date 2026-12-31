@@ -487,8 +487,7 @@ fetch("data/processed.csv").then(r=>{
     o._sing=fold(o.singer||"");
     o._lyr=fold([o.lyrics_kannada,o.lyrics_telugu,o.lyrics_tamil,o.lyrics_devanagari,o.lyrics_malayalam,o.lyrics_english].join(" "));
     o._hay=o._title+" "+o._comp+" "+o._sing+" "+o._lyr;
-    o._sk=skelWords(o._hay); o._skI=skelWords(o._hay,true);
-    o._skT=skelWords(o._title); o._skTI=skelWords(o._title,true); o._skC=skelWords(o._comp+" "+o._sing);
+    o._sk=skelWords(o._hay); o._skT=skelWords(o._title); o._skC=skelWords(o._comp+" "+o._sing);
     o._words=[...new Set((o._title+" "+o._comp+" "+o._sing).split(/\s+/).filter(w=>w.length>=3))];
     return o;
   }).filter(o=>o.on_channel!=="no");
@@ -624,9 +623,8 @@ const SKEL=(function(){
 // (compounds like "ಪುರಂದರದಾಸರು").
 function skelHit(qk,ks){ if(!qk||qk.length<2) return false; return ks.some(k=>qk.length>=4?k.includes(qk):k.startsWith(qk)); }
 function skelWords(t,indicOnly){ return [...new Set((t||"").split(/[^\p{L}\p{M}\p{N}]+/u).filter(w=>!indicOnly||/[\u0900-\u0D7F]/.test(w)).map(SKEL).filter(k=>k.length>=2))]; }
-// A query word written in an Indic script is compared with every word; a Latin one only with
-// words written in an Indic script (English-to-English is already covered by the typo match).
-function crossHit(t,all,indic){ const k=SKEL(t); return /[\u0900-\u0D7F]/.test(t) ? skelHit(k,all) : (k.length>=3 && skelHit(k,indic)); }
+// A Latin query word needs a key of 3+ letters, so short English words do not match loosely.
+function crossHit(t,all){ const k=SKEL(t); return /[\u0900-\u0D7F]/.test(t) ? skelHit(k,all) : (k.length>=3 && skelHit(k,all)); }
 
 // Smart search: drop filler words, then require every remaining word to appear.
 const STOP=new Set(("show me my the a an of for and or to see all this that please "+
@@ -662,7 +660,7 @@ function matchRow(d,qToks){
   return qToks.every(t=>{
     if(d._hay.includes(t)) return true;
     if(t.length>=4 && /^[a-z]+$/.test(t)){ const k=t.length>=7?2:1; if(d._words.some(w=>within(t,w,k))) return true; }
-    return crossHit(t,d._sk,d._skI);   // same word in another script (ಪುರಂದರ / పురందర / புரந்தர / पुरंदर / purandara)
+    return crossHit(t,d._sk);   // same word in another script (ಪುರಂದರ / పురందర / புரந்தர / पुरंदर / purandara)
   });
 }
 // Relevance: title hit beats composer beats singer beats lyrics-only; prefix and
@@ -674,8 +672,8 @@ function relevance(d,qToks){
     else if(d._comp.includes(t)) s+=4;
     else if(d._sing.includes(t)) s+=3;
     else if(d._lyr.includes(t)) s+=1;
-    else if(crossHit(t,d._skT,d._skTI)) s+=5;   // the title, written in another script
-    else if(crossHit(t,d._skC,[])) s+=3.5;      // the composer or singer, typed in an Indic script
+    else if(crossHit(t,d._skT)) s+=5;   // the title, written in another script
+    else if(crossHit(t,d._skC)) s+=3.5;      // the composer or singer, typed in an Indic script
     else s+=0.5;                       // fuzzy-only match
   }
   if(d._title.startsWith(qToks[0])) s+=3;
@@ -789,7 +787,7 @@ function buildSuggestIndex(){
   comp.forEach((n,name)=>SUGG.push({label:name,kind:"composer",count:n,term:name}));
   sing.forEach((n,name)=>SUGG.push({label:name,kind:"singer",count:n,term:name}));
   songs.forEach(name=>SUGG.push({label:name,kind:"song",count:0,term:name}));
-  SUGG.forEach(s=>{ s._sk=skelWords(fold(s.label)); s._skI=skelWords(fold(s.label),true); });
+  SUGG.forEach(s=>{ s._sk=skelWords(fold(s.label)); });
 }
 function showSuggest(){
   const raw=el("q").value.trim(), box=el("suggest"), toks=queryTokens(raw);
@@ -797,7 +795,7 @@ function showSuggest(){
   const scored=[];
   for(const s of SUGG){
     const hay=fold(s.label);
-    if(toks.every(t=>hay.includes(t)||crossHit(t,s._sk,s._skI))){
+    if(toks.every(t=>hay.includes(t)||crossHit(t,s._sk))){
       let score=(s.kind==="composer"?0:s.kind==="singer"?1:2);
       if(hay.startsWith(toks[0])) score-=0.5;
       scored.push([score,s]);
