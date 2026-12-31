@@ -31,8 +31,8 @@ Nothing to install and no sign-in. It works on a phone or a computer.
 What the catalogue lets you do:
 
 - **Smart search** — by song name, composer, singer, or a line of the lyrics (any script); it forgives accents and small typos, suggests names as you type, and shows the best matches first.
-- **Filter** by language, composer, lyrics script, or video vs Short, and **sort** by most-viewed, newest or title.
-- **Read the lyrics** on the page, in Kannada, Devanagari, Telugu, Tamil or English letters, with **A−/A+ buttons to enlarge the text** for easy reading.
+- **Filter** by language, composer, lyrics script (or whether a song has a lyrics PDF), or video vs Short, and **sort** by views, likes, date (newest or oldest), length or title.
+- **Read the lyrics** on the page, in Kannada, Devanagari, Telugu, Tamil, Malayalam or Roman (English) letters, with **A−/A+ buttons to enlarge the text** for easy reading.
 - **Read any song in the script you know** — even one the channel didn't type it in; it can be shown in Kannada, Devanagari, Telugu, Tamil or Roman on the spot (a best-effort conversion of the letters, marked "auto").
 - **One tap** opens the song on YouTube.
 - **Save your favourites** — tap the ★ on any song to keep it in your own set, then open "Favourites" to see just those and play them one after another. They stay on your device, with no sign-in.
