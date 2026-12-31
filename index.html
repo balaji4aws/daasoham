@@ -247,7 +247,7 @@
 <body>
 <header>
   <div class="wrap">
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: auto. Click to change (Auto, Light, Dark).">◐ Auto</button>
     <h1>Daasoham — Song Catalogue</h1>
     <p>Browse and search every song on the Daasoham YouTube channel: Kannada devaranamas of the Haridasas, Sanskrit stotras and serialized recitations.</p>
     <div class="counts" id="counts">Loading catalog…</div>
@@ -386,16 +386,27 @@ let DATA=[], SUGG=[], activeIdx=-1;
 let currentOut=[], rendered=0; const PAGE=48;   // render in pages for fast first paint
 const el=id=>document.getElementById(id);
 
-// --- Dark mode: remembered per browser; the <head> script set the initial theme (no flash) ---
+// --- Theme: Auto (follows the device) -> Light -> Dark, remembered per browser.
+// The <head> script set the initial theme (no flash); a missing or "auto" value follows the device.
 const THEME_KEY="daasoham_theme";
-function toggleTheme(){
-  const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
-  try{ localStorage.setItem(THEME_KEY,next); }catch(e){}
-  document.documentElement.setAttribute("data-theme",next);
-  el("themeToggle").textContent=(next==="dark"?"☀ Light":"☾ Dark");
+const THEME_LABELS={auto:"◐ Auto",light:"☀ Light",dark:"☾ Dark"};
+const darkMQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function themePref(){ let t=null; try{ t=localStorage.getItem(THEME_KEY); }catch(e){} return (t==="light"||t==="dark")?t:"auto"; }
+function applyTheme(pref){
+  const t=pref==="auto"?((darkMQ&&darkMQ.matches)?"dark":"light"):pref;
+  document.documentElement.setAttribute("data-theme",t);
+  const b=el("themeToggle");
+  if(b){ b.textContent=THEME_LABELS[pref]; b.setAttribute("aria-label","Theme: "+pref+". Click to change (Auto, Light, Dark)."); }
 }
-(function(){ const b=el("themeToggle"); if(b){ b.addEventListener("click",toggleTheme);
-  b.textContent=document.documentElement.getAttribute("data-theme")==="dark"?"☀ Light":"☾ Dark"; } })();
+function toggleTheme(){
+  const next={auto:"light",light:"dark",dark:"auto"}[themePref()];
+  try{ localStorage.setItem(THEME_KEY,next); }catch(e){}
+  applyTheme(next);
+}
+(function(){ const b=el("themeToggle"); if(b) b.addEventListener("click",toggleTheme);
+  applyTheme(themePref());
+  if(darkMQ){ const f=()=>{ if(themePref()==="auto") applyTheme("auto"); };
+    darkMQ.addEventListener?darkMQ.addEventListener("change",f):darkMQ.addListener(f); } })();
 
 // "New" badge: songs first seen in the last 30 days (uses the first_seen column).
 const NEW_CUTOFF=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
