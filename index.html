@@ -791,7 +791,8 @@ function render(){
   const pa=el("playAll");
   if(out.length){ pa.hidden=false; pa.textContent=playLabel(out.length); }
   else { pa.hidden=true; }
-  el("clearBtn").hidden = !(favOnly||recentOnly||seriesOnly||el("q").value||el("lang").value||el("composer").value||el("script").value||el("type").value);
+  const _sv=el("script").value, _scriptActive=_sv && _sv!=="__any";  // the default has-lyrics filter is not "an active filter" for Clear
+  el("clearBtn").hidden = !(favOnly||recentOnly||seriesOnly||el("q").value||el("lang").value||el("composer").value||_scriptActive||el("type").value);
   el("hlChip").hidden = script!=="__any";
   const cards=el("cards");
   if(!out.length){
